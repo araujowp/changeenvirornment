@@ -26,7 +26,7 @@ public class MyApp {
 				frame.setIconImage(iconImage);
 				setTaskbarIcon(iconImage);
 			} else {
-				System.err.println("Icone n„o encontrado!");
+				System.err.println("Icone n√£o encontrado!");
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -47,7 +47,7 @@ public class MyApp {
 				}
 			}
 		}catch(Throwable t) {
-			System.err.println("Icone n„o encontrado!");			
+			System.err.println("Icone n√£o encontrado!");
 		}
 	}
 

@@ -11,6 +11,9 @@
 - **Build e Dependências:** Maven (`pom.xml`).
 - **Sistema Operacional Alvo:** Windows.
 
+## Padrão de Codificação (Encoding) e Arquivos
+- **Encoding obrigatório:** Todos os arquivos criados ou modificados no repositório (`.java`, `.xml`, `.md`, `.properties`, scripts) devem ser salvos estritamente em **UTF-8 (sem BOM)** com quebras de linha **LF** ou **CRLF** consistentes.
+
 ## Estrutura obrigatória de pacotes Java
 
 Preserve `src/main/java/changeenvironment` como diretório do pacote base `changeenvironment`. A entrada gráfica `MyApp` fica na raiz desse pacote, conforme o `mainClass` do `pom.xml`.

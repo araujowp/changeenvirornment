@@ -34,7 +34,7 @@ public class Home implements Form {
 	JLabel labelClienteDesc = Form.createLabel("Descricao cliente");
 
 	JLabel labelEnvironment = Form.createLabelTitle("Ambiente");
-	JLabel labelEnvironmentDesc = Form.createLabel("Ambiente descrição");
+	JLabel labelEnvironmentDesc = Form.createLabel("Ambiente descriÃ§Ã£o");
 
 	JLabel labelBancoVS = Form.createLabelTitle("Banco de dados VS");
 	JLabel labelBancoVSDesc = Form.createLabel("Banco de dados VS");
@@ -137,7 +137,7 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
 
         frame.add(linha5);
         
-        // Vincula os checkboxes às suas descrições
+        // Vincula os checkboxes Ã s suas descriÃ§Ãµes
         controlesMap.put(checkBoxVmAvAdm, labelVmAvAdm);
         controlesMap.put(checkBoxVmClientesAdm, labelVmClientesAdm);
         controlesMap.put(checkBoxVmMobile, labelVmMobile);
@@ -147,7 +147,7 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         controlesMap.put(checkBoxVmAvWs, labelVmAvWs);
         controlesMap.put(checkBoxVmVisualstoreAdm, labelVmVisualstoreAdm);
 
-        // Adiciona o botão em uma nova linha
+        // Adiciona o botÃ£o em uma nova linha
         frame.add(Box.createVerticalStrut(20));
         JPanel linha6 = Form.addLine();
         linha6.add(Box.createHorizontalStrut(10));
@@ -190,7 +190,7 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
 				if (RecycleBin.clean()) {
 					System.out.println("Lixeira limpa.");				
 				}else {
-					System.out.println("Não foi possivel limpar a lixeira.");									
+					System.out.println("NÃ£o foi possivel limpar a lixeira.");
 				}
 			} catch (IOException | InterruptedException e) {
 				System.out.println("Falha ao limpar a lixeira.");				

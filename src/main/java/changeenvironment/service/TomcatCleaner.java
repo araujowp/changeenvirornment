@@ -10,24 +10,24 @@ import java.util.stream.Stream;
 public class TomcatCleaner {
 
     /**
-     * Limpa os arquivos e pastas de deploy de uma aplicaÁ„o no Tomcat
-     * com base na vari·vel de ambiente CATALINA_HOME.
+     * Limpa os arquivos e pastas de deploy de uma aplica√ß√£o no Tomcat
+     * com base na vari√°vel de ambiente CATALINA_HOME.
      *
-     * @param nomeWar Nome do arquivo WAR (sem a extens„o .war)
+     * @param nomeWar Nome do arquivo WAR (sem a extens√£o .war)
      */
     public static void limparDeploy(String nomeWar) {
         if (nomeWar == null || nomeWar.isBlank()) {
-            throw new IllegalArgumentException("O nome do WAR n„o pode ser nulo ou vazio.");
+            throw new IllegalArgumentException("O nome do WAR n√£o pode ser nulo ou vazio.");
         }
 
         System.out.println("Nome do war: " + nomeWar);
 
         String catalinaHome = System.getenv("CATALINA_HOME");
         if (catalinaHome == null || catalinaHome.isBlank()) {
-            throw new IllegalStateException("A vari·vel de ambiente CATALINA_HOME n„o est· definida.");
+            throw new IllegalStateException("A vari√°vel de ambiente CATALINA_HOME n√£o est√° definida.");
         }
 
-        System.out.println("Limpar Tomcat informado na vari·vel de ambiente CATALINA_HOME");
+        System.out.println("Limpar Tomcat informado na vari√°vel de ambiente CATALINA_HOME");
         System.out.println("Caminho: " + catalinaHome);
 
         Path baseDir = Paths.get(catalinaHome);
@@ -50,16 +50,16 @@ public class TomcatCleaner {
 
     /**
      * Equivalente ao "del" e "rmdir /s /q".
-     * Apaga um arquivo ou um diretÛrio inteiro recursivamente, sem lanÁar erro se n„o existir.
+     * Apaga um arquivo ou um diret√≥rio inteiro recursivamente, sem lan√ßar erro se n√£o existir.
      */
     private static void apagarCaminho(Path alvo) {
         if (!Files.exists(alvo)) {
-            System.out.println(" -> N„o encontrado (ignorado): " + alvo);
+            System.out.println(" -> N√£o encontrado (ignorado): " + alvo);
             return;
         }
 
         try (Stream<Path> walk = Files.walk(alvo)) {
-            walk.sorted(Comparator.reverseOrder()) // Ordena de tr·s para frente para apagar arquivos antes das pastas
+            walk.sorted(Comparator.reverseOrder()) // Ordena de tr√°s para frente para apagar arquivos antes das pastas
                 .forEach(caminho -> {
                     try {
                         Files.delete(caminho);
@@ -69,7 +69,7 @@ public class TomcatCleaner {
                 });
             System.out.println(" -> Removido com sucesso: " + alvo);
         } catch (IOException e) {
-            System.err.println(" -> Erro ao percorrer o diretÛrio: " + alvo + " (" + e.getMessage() + ")");
+            System.err.println(" -> Erro ao percorrer o diret√≥rio: " + alvo + " (" + e.getMessage() + ")");
         }
     }
 

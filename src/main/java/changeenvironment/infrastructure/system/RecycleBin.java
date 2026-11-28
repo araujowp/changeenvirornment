@@ -24,7 +24,7 @@ public class RecycleBin {
                 "$res = $type::SHEmptyRecycleBin([IntPtr]::Zero, $null, 7); " +
                 "if ($res -ne 0 -and $res -ne 2147500037) { exit $res }";
 
-        // Codifica em UTF-16LE Base64 para evitar qualquer problema de aspas ou acentuação no CMD/PowerShell
+        // Codifica em UTF-16LE Base64 para evitar qualquer problema de aspas ou acentuaÃ§Ã£o no CMD/PowerShell
         String encodedCommand = Base64.getEncoder()
                 .encodeToString(psScript.getBytes(StandardCharsets.UTF_16LE));
 

@@ -1,4 +1,4 @@
-package changeenvironment;
+package changeenvironment.infrastructure.system;
 
 public class EnvironmentVariables {
 

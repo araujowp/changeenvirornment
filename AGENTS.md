@@ -11,6 +11,24 @@
 - **Build e Dependências:** Maven (`pom.xml`).
 - **Sistema Operacional Alvo:** Windows.
 
+## Estrutura obrigatória de pacotes Java
+
+Preserve `src/main/java/changeenvironment` como diretório do pacote base `changeenvironment`. A entrada gráfica `MyApp` fica na raiz desse pacote, conforme o `mainClass` do `pom.xml`.
+
+| Pacote | Responsabilidade | Classes atuais |
+| --- | --- | --- |
+| `changeenvironment.ui.swing` | Telas, componentes Swing e eventos da interface gráfica | `Home`, `Form` |
+| `changeenvironment.ui.cli` | Entrada por terminal, menus e apresentação de mensagens | `MainClasses`, `Tela` |
+| `changeenvironment.service` | Regras e operações da aplicação | `TomcatCleaner` |
+| `changeenvironment.model` | Tipos de dados e enums da aplicação | `TipoBancoDados` |
+| `changeenvironment.infrastructure.config` | Leitura e escrita de arquivos de configuração | `ReadConf` |
+| `changeenvironment.infrastructure.filesystem` | Operações genéricas com arquivos e diretórios | `Diretorio`, `FileManager` |
+| `changeenvironment.infrastructure.system` | Integrações com o sistema operacional e variáveis de ambiente | `EnvironmentVariables`, `RecycleBin` |
+
+- Ao criar uma classe, escolha um dos subpacotes acima pela responsabilidade principal da classe. Reserve a raiz do pacote para a entrada gráfica.
+- Ao criar ou mover uma classe, mantenha a declaração `package` alinhada ao caminho relativo a `src/main/java` e atualize os imports das classes que a utilizam.
+- Mantenha as regras e operações da aplicação em `service` e o acesso a arquivos, configurações e recursos do sistema nos subpacotes de `infrastructure` correspondentes.
+
 ## Convenções de Arquitetura e Código
 1. **Separação de Camadas:**
    - Classes de tela (`Swing` / `JFrame` / `JPanel`) devem conter apenas lógica de apresentação e eventos de UI.

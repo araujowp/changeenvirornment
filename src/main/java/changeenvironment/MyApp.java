@@ -7,7 +7,7 @@ import java.net.URL;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 
-import changeenvironment.screen.Home;
+import changeenvironment.ui.swing.Home;
 
 public class MyApp {
 	

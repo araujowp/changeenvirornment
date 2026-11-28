@@ -1,4 +1,4 @@
-package changeenvironment.file;
+package changeenvironment.infrastructure.config;
 
 import java.io.BufferedReader;
 import java.io.FileReader;

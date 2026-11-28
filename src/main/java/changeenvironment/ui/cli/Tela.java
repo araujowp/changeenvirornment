@@ -1,4 +1,4 @@
-package changeenvironment;
+package changeenvironment.ui.cli;
 
 import java.io.InputStream;
 import java.util.Map;

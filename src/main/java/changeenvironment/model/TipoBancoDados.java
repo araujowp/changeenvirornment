@@ -1,4 +1,4 @@
-package changeenvironment;
+package changeenvironment.model;
 
 public enum TipoBancoDados {
 

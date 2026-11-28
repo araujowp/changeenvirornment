@@ -1,4 +1,4 @@
-package changeenvironment.screen;
+package changeenvironment.ui.swing;
 
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -12,9 +12,10 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-import changeenvironment.RecycleBin;
-import changeenvironment.TipoBancoDados;
-import changeenvironment.file.ReadConf;
+import changeenvironment.infrastructure.config.ReadConf;
+import changeenvironment.infrastructure.system.RecycleBin;
+import changeenvironment.model.TipoBancoDados;
+import changeenvironment.service.TomcatCleaner;
 
 public class Home implements Form {
 

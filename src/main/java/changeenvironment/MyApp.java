@@ -37,8 +37,6 @@ public class MyApp {
 		frame.setVisible(true);
 	}
 
-	/**
-	 * set the task bar icon, but its works only java 9+*/
 	private static void setTaskbarIcon(Image iconImage) {
 		
 		try {			

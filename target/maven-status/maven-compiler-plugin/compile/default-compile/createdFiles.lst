@@ -1,11 +1,4 @@
-changeenvironment\file\ReadConf.class
-changeenvironment\Diretorio.class
-changeenvironment\file\FileManager.class
-changeenvironment\MainClasses.class
-changeenvironment\EnvironmentVariables.class
 changeenvironment\MyApp.class
-changeenvironment\screen\Home.class
-changeenvironment\Diretorio$1.class
-changeenvironment\screen\Form.class
-changeenvironment\Tela.class
-changeenvironment\TipoBancoDados.class
+changeenvironment\service\ConfiguracaoCopiador.class
+changeenvironment\ui\swing\Home$1.class
+changeenvironment\ui\swing\Home$2.class

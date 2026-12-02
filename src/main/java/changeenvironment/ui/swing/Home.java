@@ -2,6 +2,7 @@ package changeenvironment.ui.swing;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -11,6 +12,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -246,10 +248,18 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         JButton copiar = new JButton("Copiar .conf");
         copiar.setForeground(AZUL);
         copiar.setEnabled(false);
+        JButton btnAbrir = new JButton("abrir");
+        btnAbrir.setForeground(AZUL);
+
+        JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        painelBotoes.setOpaque(false);
+        painelBotoes.add(copiar);
+        painelBotoes.add(btnAbrir);
+        
         JPanel linhaDestino = new JPanel(new BorderLayout(10, 0));
         linhaDestino.setOpaque(false);
         linhaDestino.add(rotuloDestino, BorderLayout.CENTER);
-        linhaDestino.add(copiar, BorderLayout.EAST);
+        linhaDestino.add(painelBotoes, BorderLayout.EAST);
 
         JLabel status = new JLabel(" ");
         status.setForeground(TEXTO);
@@ -285,6 +295,7 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         copiar.addActionListener(e -> copiarConfiguracoes(frame, origens, atualizar, voltar, copiar, status,
                 origens.getSelectedValue()));
         carregarOrigens(origens, rotuloOrigem, atualizar, voltar, status, null);
+        btnAbrir.addActionListener(e -> abrirDestino(status));
         return painel;
     }
 
@@ -333,6 +344,28 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         }.execute();
     }
 
+    private void abrirDestino(JLabel status) {
+        try {
+            Path destino = configuracaoCopiador.caminhoDestino();
+
+            if (!Files.isDirectory(destino)) {
+                status.setText("Pasta de destino não encontrada.");
+                return;
+            }
+
+            if (!Desktop.isDesktopSupported()
+                    || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                status.setText("Abertura de pastas não suportada.");
+                return;
+            }
+
+            Desktop.getDesktop().open(destino.toFile());
+
+        } catch (IOException | SecurityException e) {
+            status.setText("Erro ao abrir pasta de destino: " + e.getMessage());
+        }
+    }
+    
     private void copiarConfiguracoes(JFrame frame, JList<Path> origens, JButton atualizar, JButton voltar,
             JButton copiar, JLabel status, Path origem) {
         origens.setEnabled(false);

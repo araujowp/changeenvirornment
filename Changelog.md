@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.4.0 -2026-12-02
+### Adicionando
+ - Botão abrir pasta local dos .conf
+
 ## 2.3.0 -2026-12-02
 ### Alterado
  - Novo layout

@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -178,14 +179,22 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
             boolean selecionado = checkBoxTodos.isSelected();
             controlesMap.keySet().forEach(caixa -> caixa.setSelected(selecionado));
         });
-        btnLimparToncat.addActionListener(e -> limparMarcados());
+        JLabel status = new JLabel(" ");
+        status.setForeground(TEXTO);
+        status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
+        btnLimparToncat.addActionListener(e -> limparMarcados(status));
         btnLimparToncat.setForeground(AZUL);
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 10));
         rodape.setOpaque(false);
         rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));
         rodape.add(checkBoxTodos);
         rodape.add(btnLimparToncat);
-        painel.add(rodape, BorderLayout.SOUTH);
+        JPanel acoes = new JPanel(new BorderLayout());
+        acoes.setOpaque(false);
+        acoes.add(rodape, BorderLayout.NORTH);
+        status.setBorder(BorderFactory.createEmptyBorder(0, 12, 8, 12));
+        acoes.add(status, BorderLayout.SOUTH);
+        painel.add(acoes, BorderLayout.SOUTH);
         return painel;
     }
 
@@ -295,7 +304,7 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         copiar.addActionListener(e -> copiarConfiguracoes(frame, origens, atualizar, voltar, copiar, status,
                 origens.getSelectedValue()));
         carregarOrigens(origens, rotuloOrigem, atualizar, voltar, status, null);
-        btnAbrir.addActionListener(e -> abrirDestino(status));
+        btnAbrir.addActionListener(e -> abrirDestino(btnAbrir, status));
         return painel;
     }
 
@@ -344,26 +353,38 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         }.execute();
     }
 
-    private void abrirDestino(JLabel status) {
-        try {
-            Path destino = configuracaoCopiador.caminhoDestino();
-
-            if (!Files.isDirectory(destino)) {
-                status.setText("Pasta de destino não encontrada.");
-                return;
+    private void abrirDestino(JButton botaoAbrir, JLabel status) {
+        botaoAbrir.setEnabled(false);
+        status.setText("Abrindo pasta de destino...");
+        new SwingWorker<String, Void>() {
+            @Override
+            protected String doInBackground() throws IOException {
+                Path destino = configuracaoCopiador.caminhoDestino();
+                if (!Files.isDirectory(destino)) {
+                    return "Pasta de destino não encontrada.";
+                }
+                if (!Desktop.isDesktopSupported()
+                        || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                    return "Abertura de pastas não suportada.";
+                }
+                Desktop.getDesktop().open(destino.toFile());
+                return "Pasta de destino aberta.";
             }
 
-            if (!Desktop.isDesktopSupported()
-                    || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
-                status.setText("Abertura de pastas não suportada.");
-                return;
+            @Override
+            protected void done() {
+                try {
+                    status.setText(get());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    status.setText("Abertura da pasta interrompida.");
+                } catch (ExecutionException e) {
+                    status.setText("Erro ao abrir pasta de destino: " + e.getCause().getMessage());
+                } finally {
+                    botaoAbrir.setEnabled(true);
+                }
             }
-
-            Desktop.getDesktop().open(destino.toFile());
-
-        } catch (IOException | SecurityException e) {
-            status.setText("Erro ao abrir pasta de destino: " + e.getMessage());
-        }
+        }.execute();
     }
     
     private void copiarConfiguracoes(JFrame frame, JList<Path> origens, JButton atualizar, JButton voltar,
@@ -402,34 +423,38 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         }.execute();
     }
 
-	private void limparMarcados() {
-			boolean algumMarcado = false;
-			
-			for (Map.Entry<JCheckBox, JLabel> entry : controlesMap.entrySet()) {
-				if (entry.getKey().isSelected()) {
-					System.out.println("- " + entry.getValue().getText());
-					algumMarcado = true;
-					TomcatCleaner.limparDeploy(entry.getValue().getText());
-				}
-			}
-			
-			if (!algumMarcado) {
-				System.out.println("Nenhum controle selecionado.");
-			}
-			
-			System.out.println("iniciando limpeza.");				
-			try {
-				if (RecycleBin.clean()) {
-					System.out.println("Lixeira limpa.");				
-				}else {
-					System.out.println("Não foi possivel limpar a lixeira.");
-				}
-			} catch (IOException | InterruptedException e) {
-				System.out.println("Falha ao limpar a lixeira.");				
-				e.printStackTrace();
-			}
-			
-		}
+    private void limparMarcados(JLabel status) {
+        List<String> servicos = controlesMap.entrySet().stream()
+                .filter(controle -> controle.getKey().isSelected())
+                .map(controle -> controle.getValue().getText())
+                .collect(Collectors.toList());
+
+        btnLimparToncat.setEnabled(false);
+        status.setText("Limpando...");
+        new SwingWorker<Boolean, Void>() {
+            @Override
+            protected Boolean doInBackground() throws IOException, InterruptedException {
+                servicos.forEach(TomcatCleaner::limparDeploy);
+                return RecycleBin.clean();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    String resumo = servicos.isEmpty() ? "Nenhum serviço selecionado." : "Limpeza do Tomcat finalizada.";
+                    String lixeira = get() ? "Lixeira esvaziada." : "Falha ao esvaziar a lixeira.";
+                    status.setText(resumo + " " + lixeira);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    status.setText("Limpeza interrompida.");
+                } catch (ExecutionException e) {
+                    status.setText("Erro durante a limpeza: " + e.getCause().getMessage());
+                } finally {
+                    btnLimparToncat.setEnabled(true);
+                }
+            }
+        }.execute();
+    }
 
     private SwingWorker<String[], Void> leituraConfiguracao;
 

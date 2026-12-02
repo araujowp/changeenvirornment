@@ -6,12 +6,17 @@ import java.net.URL;
 
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 import changeenvironment.ui.swing.Home;
 
 public class MyApp {
 	
 	public static void main(String[] args) {
+		SwingUtilities.invokeLater(MyApp::exibirJanela);
+	}
+
+	private static void exibirJanela() {
 		
 		Home home = new Home(950,500);
 		JFrame frame = home.getFrame();

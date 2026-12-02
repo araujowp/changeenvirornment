@@ -1,5 +1,17 @@
 # Histórico de mudanças
 
+## 2.4.1 — 2026-12-02
+
+### Corrigido
+- A janela Swing é criada na EDT. A limpeza do Tomcat e a abertura da pasta de destino rodam em segundo plano, mantendo a interface responsiva. As duas ações exibem o resultado na própria tela.
+
+### Alterado
+- A tela principal foi dividida em três painéis para os indicadores do ambiente, a cópia de arquivos `.conf` e a limpeza do Tomcat.
+- A leitura dos arquivos `.conf` e a conversão dos códigos de banco foram movidas para um serviço que retorna um objeto imutável com os dados do ambiente.
+- As caixas de seleção do Tomcat são geradas a partir de uma lista ordenada de serviços. A opção **Todos** continua sincronizada com as seleções individuais.
+- Os nomes internos dos componentes foram padronizados e os controles usados apenas na montagem passaram a ser locais.
+- A criação dos botões foi centralizada em `Form`, que recebe o texto e a ação de cada botão e aplica o estilo compartilhado.
+
 ## 2.4.0 -2026-12-02
 ### Adicionando
  - Botão abrir pasta local dos .conf

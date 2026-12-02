@@ -41,7 +41,7 @@ final class PainelLimpezaTomcat extends JPanel {
             "vm_visualstore_adm");
 
     private final Map<JCheckBox, String> servicosPorCaixa = new LinkedHashMap<>();
-    private final JButton botaoLimparTomcat = new JButton("Limpar Tomcat");
+    private final JButton botaoLimparTomcat;
 
     PainelLimpezaTomcat() {
         super(new BorderLayout());
@@ -82,8 +82,7 @@ final class PainelLimpezaTomcat extends JPanel {
         JLabel status = new JLabel(" ");
         status.setForeground(TEXTO);
         status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
-        botaoLimparTomcat.addActionListener(e -> limparMarcados(status));
-        botaoLimparTomcat.setForeground(AZUL);
+        botaoLimparTomcat = Form.criarBotao("Limpar Tomcat", e -> limparMarcados(status));
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 10));
         rodape.setOpaque(false);
         rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));

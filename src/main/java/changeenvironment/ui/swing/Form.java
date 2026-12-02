@@ -3,8 +3,10 @@ package changeenvironment.ui.swing;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.ActionListener;
 
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -16,6 +18,19 @@ public interface Form {
 	void configControls(JFrame frame);
 
 	JFrame getFrame();
+
+	static JButton criarBotao(String texto, ActionListener acao) {
+		return criarBotao(texto, acao, true);
+	}
+
+	static JButton criarBotao(String texto, ActionListener acao, boolean destacado) {
+		JButton botao = new JButton(texto);
+		if (destacado) {
+			botao.setForeground(Home.AZUL);
+		}
+		botao.addActionListener(acao);
+		return botao;
+	}
 
 	static JLabel createLabel(String text) {
 		JLabel myLabel = new JLabel(text);

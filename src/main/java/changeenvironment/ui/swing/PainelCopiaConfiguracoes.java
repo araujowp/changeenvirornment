@@ -38,9 +38,9 @@ final class PainelCopiaConfiguracoes extends JPanel {
     private final Runnable aoConcluirCopia;
     private final JList<Path> origens = new JList<>();
     private final JLabel rotuloOrigem = new JLabel();
-    private final JButton botaoAtualizar = new JButton("Atualizar pastas");
-    private final JButton botaoVoltar = new JButton("Voltar");
-    private final JButton botaoCopiar = new JButton("Copiar .conf");
+    private final JButton botaoAtualizar;
+    private final JButton botaoVoltar;
+    private final JButton botaoCopiar;
     private final JLabel status = new JLabel(" ");
     private Path pastaAberta;
 
@@ -70,8 +70,9 @@ final class PainelCopiaConfiguracoes extends JPanel {
         rotuloOrigem.setFont(rotuloOrigem.getFont().deriveFont(Font.BOLD, 15f));
         rotuloOrigem.setForeground(TEXTO);
         rotuloOrigem.setLabelFor(origens);
+        botaoAtualizar = Form.criarBotao("Atualizar pastas", e -> carregarOrigens(pastaAberta));
+        botaoVoltar = Form.criarBotao("Voltar", e -> carregarOrigens(null), false);
         botaoVoltar.setEnabled(false);
-        botaoAtualizar.setForeground(AZUL);
         JPanel navegacao = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         navegacao.setOpaque(false);
         navegacao.add(botaoAtualizar);
@@ -98,10 +99,9 @@ final class PainelCopiaConfiguracoes extends JPanel {
         rotuloDestino.setBackground(FAIXA);
         rotuloDestino.setForeground(TEXTO);
         rotuloDestino.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-        botaoCopiar.setForeground(AZUL);
+        botaoCopiar = Form.criarBotao("Copiar .conf", e -> copiarConfiguracoes(origens.getSelectedValue()));
         botaoCopiar.setEnabled(false);
-        JButton botaoAbrir = new JButton("abrir");
-        botaoAbrir.setForeground(AZUL);
+        JButton botaoAbrir = Form.criarBotao("abrir", e -> abrirDestino((JButton) e.getSource()));
 
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         painelBotoes.setOpaque(false);
@@ -140,11 +140,7 @@ final class PainelCopiaConfiguracoes extends JPanel {
                 }
             }
         });
-        botaoAtualizar.addActionListener(e -> carregarOrigens(pastaAberta));
-        botaoVoltar.addActionListener(e -> carregarOrigens(null));
-        botaoCopiar.addActionListener(e -> copiarConfiguracoes(origens.getSelectedValue()));
         carregarOrigens(null);
-        botaoAbrir.addActionListener(e -> abrirDestino(botaoAbrir));
     }
 
     private void carregarOrigens(Path pasta) {

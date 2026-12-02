@@ -9,6 +9,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import changeenvironment.service.ConfiguracaoCopiador;
+import changeenvironment.service.ConfiguracaoLeitor;
 
 public class Home implements Form {
 
@@ -34,7 +35,7 @@ public class Home implements Form {
         conteudo.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
         ConfiguracaoCopiador configuracaoCopiador = new ConfiguracaoCopiador();
-        indicadores = new PainelIndicadoresConfiguracao(configuracaoCopiador);
+        indicadores = new PainelIndicadoresConfiguracao(new ConfiguracaoLeitor(configuracaoCopiador));
         conteudo.add(indicadores, BorderLayout.NORTH);
 
         JPanel operacoes = new JPanel(new BorderLayout(16, 0));

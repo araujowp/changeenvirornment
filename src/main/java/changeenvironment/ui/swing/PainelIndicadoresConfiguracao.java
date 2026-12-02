@@ -8,23 +8,23 @@ import static changeenvironment.ui.swing.Home.TEXTO;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.concurrent.ExecutionException;
-
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingWorker;
 
-import changeenvironment.infrastructure.config.ReadConf;
-import changeenvironment.model.TipoBancoDados;
-import changeenvironment.service.ConfiguracaoCopiador;
+import changeenvironment.model.ConfiguracaoAmbiente;
+import changeenvironment.service.ConfiguracaoLeitor;
 
 final class PainelIndicadoresConfiguracao extends JPanel {
 
     private static final long serialVersionUID = 1L;
-	private final ConfiguracaoCopiador configuracaoCopiador;
+    private static final ConfiguracaoAmbiente CONFIGURACAO_INDISPONIVEL =
+            new ConfiguracaoAmbiente(null, null, null, null);
+
+    private final ConfiguracaoLeitor configuracaoLeitor;
     private final JLabel labelBanco = Form.createLabelTitle("Banco de dados");
     private final JLabel labelBancoDesc = Form.createLabel("meu banco");
 
@@ -37,11 +37,11 @@ final class PainelIndicadoresConfiguracao extends JPanel {
     private final JLabel labelBancoVS = Form.createLabelTitle("Banco de dados VS");
     private final JLabel labelBancoVSDesc = Form.createLabel("Banco de dados VS");
 
-    private SwingWorker<String[], Void> leituraConfiguracao;
+    private SwingWorker<ConfiguracaoAmbiente, Void> leituraConfiguracao;
 
-    PainelIndicadoresConfiguracao(ConfiguracaoCopiador configuracaoCopiador) {
+    PainelIndicadoresConfiguracao(ConfiguracaoLeitor configuracaoLeitor) {
         super(new GridLayout(1, 4));
-        this.configuracaoCopiador = configuracaoCopiador;
+        this.configuracaoLeitor = configuracaoLeitor;
         setBackground(FAIXA);
         add(indicador(labelBanco, labelBancoDesc, false));
         add(indicador(labelCliente, labelClienteDesc, true));
@@ -68,18 +68,10 @@ final class PainelIndicadoresConfiguracao extends JPanel {
         if (leituraConfiguracao != null) {
             leituraConfiguracao.cancel(true);
         }
-        leituraConfiguracao = new SwingWorker<String[], Void>() {
+        leituraConfiguracao = new SwingWorker<ConfiguracaoAmbiente, Void>() {
             @Override
-            protected String[] doInBackground() throws IOException {
-                Path config = configuracaoCopiador.caminhoDestino();
-                ReadConf av = new ReadConf(config.resolve("vm_av_adm.conf").toString());
-                ReadConf vs = new ReadConf(config.resolve("VM_VisualStore_Adm.conf").toString());
-                return new String[] {
-                        nomeBanco(av.getTag("DEFAULT.TIPOCONEXAO")),
-                        av.getTag("CLIENTE"),
-                        av.getTag("AMBIENTE"),
-                        nomeBanco(vs.getTag("DEFAULT.TIPOCONEXAO"))
-                };
+            protected ConfiguracaoAmbiente doInBackground() throws IOException {
+                return configuracaoLeitor.ler();
             }
 
             @Override
@@ -88,12 +80,11 @@ final class PainelIndicadoresConfiguracao extends JPanel {
                     return;
                 }
                 try {
-                    String[] valores = get();
-                    exibirConfiguracao(valores[0], valores[1], valores[2], valores[3]);
+                    exibirConfiguracao(get());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
-                    exibirConfiguracao(null, null, null, null);
+                    exibirConfiguracao(CONFIGURACAO_INDISPONIVEL);
                     System.err.println("Erro ao atualizar a configuração: " + e.getCause().getMessage());
                 }
                 revalidate();
@@ -103,19 +94,14 @@ final class PainelIndicadoresConfiguracao extends JPanel {
         leituraConfiguracao.execute();
     }
 
-    private String nomeBanco(String codigo) {
-        try {
-            TipoBancoDados banco = TipoBancoDados.getById(Byte.parseByte(codigo));
-            return banco == null ? null : banco.name();
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
+    private void exibirConfiguracao(ConfiguracaoAmbiente configuracao) {
+        labelBancoDesc.setText(textoIndicador(configuracao.getBancoAv()));
+        labelClienteDesc.setText(textoIndicador(configuracao.getCliente()));
+        labelEnvironmentDesc.setText(textoIndicador(configuracao.getAmbiente()));
+        labelBancoVSDesc.setText(textoIndicador(configuracao.getBancoVs()));
     }
 
-    private void exibirConfiguracao(String banco, String cliente, String ambiente, String bancoVs) {
-        labelBancoDesc.setText(banco == null ? "Indisponível" : banco);
-        labelClienteDesc.setText(cliente == null ? "Indisponível" : cliente);
-        labelEnvironmentDesc.setText(ambiente == null ? "Indisponível" : ambiente);
-        labelBancoVSDesc.setText(bancoVs == null ? "Indisponível" : bancoVs);
+    private String textoIndicador(String valor) {
+        return valor == null ? "Indisponível" : valor;
     }
 }

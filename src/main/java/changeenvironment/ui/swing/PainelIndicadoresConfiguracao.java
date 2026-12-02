@@ -25,17 +25,13 @@ final class PainelIndicadoresConfiguracao extends JPanel {
             new ConfiguracaoAmbiente(null, null, null, null);
 
     private final ConfiguracaoLeitor configuracaoLeitor;
-    private final JLabel labelBanco = Form.createLabelTitle("Banco de dados");
-    private final JLabel labelBancoDesc = Form.createLabel("meu banco");
+    private final JLabel valorBancoAv = Form.createLabel("meu banco");
 
-    private final JLabel labelCliente = Form.createLabelTitle("Cliente AV");
-    private final JLabel labelClienteDesc = Form.createLabel("Descricao cliente");
+    private final JLabel valorCliente = Form.createLabel("Descricao cliente");
 
-    private final JLabel labelEnvironment = Form.createLabelTitle("Ambiente");
-    private final JLabel labelEnvironmentDesc = Form.createLabel("Ambiente descrição");
+    private final JLabel valorAmbiente = Form.createLabel("Ambiente descrição");
 
-    private final JLabel labelBancoVS = Form.createLabelTitle("Banco de dados VS");
-    private final JLabel labelBancoVSDesc = Form.createLabel("Banco de dados VS");
+    private final JLabel valorBancoVs = Form.createLabel("Banco de dados VS");
 
     private SwingWorker<ConfiguracaoAmbiente, Void> leituraConfiguracao;
 
@@ -43,10 +39,10 @@ final class PainelIndicadoresConfiguracao extends JPanel {
         super(new GridLayout(1, 4));
         this.configuracaoLeitor = configuracaoLeitor;
         setBackground(FAIXA);
-        add(indicador(labelBanco, labelBancoDesc, false));
-        add(indicador(labelCliente, labelClienteDesc, true));
-        add(indicador(labelEnvironment, labelEnvironmentDesc, true));
-        add(indicador(labelBancoVS, labelBancoVSDesc, true));
+        add(indicador(Form.createLabelTitle("Banco de dados"), valorBancoAv, false));
+        add(indicador(Form.createLabelTitle("Cliente AV"), valorCliente, true));
+        add(indicador(Form.createLabelTitle("Ambiente"), valorAmbiente, true));
+        add(indicador(Form.createLabelTitle("Banco de dados VS"), valorBancoVs, true));
     }
 
     private JPanel indicador(JLabel rotulo, JLabel valor, boolean divisor) {
@@ -95,10 +91,10 @@ final class PainelIndicadoresConfiguracao extends JPanel {
     }
 
     private void exibirConfiguracao(ConfiguracaoAmbiente configuracao) {
-        labelBancoDesc.setText(textoIndicador(configuracao.getBancoAv()));
-        labelClienteDesc.setText(textoIndicador(configuracao.getCliente()));
-        labelEnvironmentDesc.setText(textoIndicador(configuracao.getAmbiente()));
-        labelBancoVSDesc.setText(textoIndicador(configuracao.getBancoVs()));
+        valorBancoAv.setText(textoIndicador(configuracao.getBancoAv()));
+        valorCliente.setText(textoIndicador(configuracao.getCliente()));
+        valorAmbiente.setText(textoIndicador(configuracao.getAmbiente()));
+        valorBancoVs.setText(textoIndicador(configuracao.getBancoVs()));
     }
 
     private String textoIndicador(String valor) {

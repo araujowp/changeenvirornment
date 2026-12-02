@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
-
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
@@ -35,13 +34,13 @@ import changeenvironment.service.ConfiguracaoCopiador;
 final class PainelCopiaConfiguracoes extends JPanel {
 
     private static final long serialVersionUID = 1L;
-	private final ConfiguracaoCopiador configuracaoCopiador;
+    private final ConfiguracaoCopiador configuracaoCopiador;
     private final Runnable aoConcluirCopia;
     private final JList<Path> origens = new JList<>();
     private final JLabel rotuloOrigem = new JLabel();
-    private final JButton atualizar = new JButton("Atualizar pastas");
-    private final JButton voltar = new JButton("Voltar");
-    private final JButton copiar = new JButton("Copiar .conf");
+    private final JButton botaoAtualizar = new JButton("Atualizar pastas");
+    private final JButton botaoVoltar = new JButton("Voltar");
+    private final JButton botaoCopiar = new JButton("Copiar .conf");
     private final JLabel status = new JLabel(" ");
     private Path pastaAberta;
 
@@ -71,12 +70,12 @@ final class PainelCopiaConfiguracoes extends JPanel {
         rotuloOrigem.setFont(rotuloOrigem.getFont().deriveFont(Font.BOLD, 15f));
         rotuloOrigem.setForeground(TEXTO);
         rotuloOrigem.setLabelFor(origens);
-        voltar.setEnabled(false);
-        atualizar.setForeground(AZUL);
+        botaoVoltar.setEnabled(false);
+        botaoAtualizar.setForeground(AZUL);
         JPanel navegacao = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         navegacao.setOpaque(false);
-        navegacao.add(atualizar);
-        navegacao.add(voltar);
+        navegacao.add(botaoAtualizar);
+        navegacao.add(botaoVoltar);
         JPanel linhaOrigem = new JPanel(new BorderLayout(8, 0));
         linhaOrigem.setOpaque(false);
         linhaOrigem.add(rotuloOrigem, BorderLayout.CENTER);
@@ -99,15 +98,15 @@ final class PainelCopiaConfiguracoes extends JPanel {
         rotuloDestino.setBackground(FAIXA);
         rotuloDestino.setForeground(TEXTO);
         rotuloDestino.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-        copiar.setForeground(AZUL);
-        copiar.setEnabled(false);
-        JButton btnAbrir = new JButton("abrir");
-        btnAbrir.setForeground(AZUL);
+        botaoCopiar.setForeground(AZUL);
+        botaoCopiar.setEnabled(false);
+        JButton botaoAbrir = new JButton("abrir");
+        botaoAbrir.setForeground(AZUL);
 
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         painelBotoes.setOpaque(false);
-        painelBotoes.add(copiar);
-        painelBotoes.add(btnAbrir);
+        painelBotoes.add(botaoCopiar);
+        painelBotoes.add(botaoAbrir);
 
         JPanel linhaDestino = new JPanel(new BorderLayout(10, 0));
         linhaDestino.setOpaque(false);
@@ -124,7 +123,7 @@ final class PainelCopiaConfiguracoes extends JPanel {
 
         origens.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
-                copiar.setEnabled(origens.isEnabled() && pastaAberta != null && origens.getSelectedValue() != null);
+                botaoCopiar.setEnabled(origens.isEnabled() && pastaAberta != null && origens.getSelectedValue() != null);
             }
         });
         origens.addMouseListener(new MouseAdapter() {
@@ -141,19 +140,19 @@ final class PainelCopiaConfiguracoes extends JPanel {
                 }
             }
         });
-        atualizar.addActionListener(e -> carregarOrigens(pastaAberta));
-        voltar.addActionListener(e -> carregarOrigens(null));
-        copiar.addActionListener(e -> copiarConfiguracoes(origens.getSelectedValue()));
+        botaoAtualizar.addActionListener(e -> carregarOrigens(pastaAberta));
+        botaoVoltar.addActionListener(e -> carregarOrigens(null));
+        botaoCopiar.addActionListener(e -> copiarConfiguracoes(origens.getSelectedValue()));
         carregarOrigens(null);
-        btnAbrir.addActionListener(e -> abrirDestino(btnAbrir));
+        botaoAbrir.addActionListener(e -> abrirDestino(botaoAbrir));
     }
 
     private void carregarOrigens(Path pasta) {
         pastaAberta = pasta;
         rotuloOrigem.setText(pasta == null ? "Clientes"
                 : "Ambientes " + pasta.getFileName());
-        atualizar.setEnabled(false);
-        voltar.setEnabled(false);
+        botaoAtualizar.setEnabled(false);
+        botaoVoltar.setEnabled(false);
         origens.clearSelection();
         origens.setEnabled(false);
         status.setText("Carregando pastas de origem...");
@@ -183,8 +182,8 @@ final class PainelCopiaConfiguracoes extends JPanel {
                     status.setText("Erro ao listar pastas. " + e.getCause().getMessage());
                 } finally {
                     origens.setEnabled(true);
-                    atualizar.setEnabled(true);
-                    voltar.setEnabled(pasta != null);
+                    botaoAtualizar.setEnabled(true);
+                    botaoVoltar.setEnabled(pasta != null);
                 }
             }
         }.execute();
@@ -226,9 +225,9 @@ final class PainelCopiaConfiguracoes extends JPanel {
 
     private void copiarConfiguracoes(Path origem) {
         origens.setEnabled(false);
-        atualizar.setEnabled(false);
-        voltar.setEnabled(false);
-        copiar.setEnabled(false);
+        botaoAtualizar.setEnabled(false);
+        botaoVoltar.setEnabled(false);
+        botaoCopiar.setEnabled(false);
         status.setText("Copiando arquivos .conf...");
         new SwingWorker<Integer, Void>() {
             @Override
@@ -251,9 +250,9 @@ final class PainelCopiaConfiguracoes extends JPanel {
                 } finally {
                     aoConcluirCopia.run();
                     origens.setEnabled(true);
-                    atualizar.setEnabled(true);
-                    voltar.setEnabled(true);
-                    copiar.setEnabled(origens.getSelectedValue() != null);
+                    botaoAtualizar.setEnabled(true);
+                    botaoVoltar.setEnabled(true);
+                    botaoCopiar.setEnabled(origens.getSelectedValue() != null);
                 }
             }
         }.execute();

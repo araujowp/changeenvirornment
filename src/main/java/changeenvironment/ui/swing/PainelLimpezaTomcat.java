@@ -40,9 +40,8 @@ final class PainelLimpezaTomcat extends JPanel {
             "vm_av_ws",
             "vm_visualstore_adm");
 
-    private final JCheckBox checkBoxTodos = new JCheckBox("Todos");
     private final Map<JCheckBox, String> servicosPorCaixa = new LinkedHashMap<>();
-    private final JButton btnLimparToncat = new JButton("Limpar Tomcat");
+    private final JButton botaoLimparTomcat = new JButton("Limpar Tomcat");
 
     PainelLimpezaTomcat() {
         super(new BorderLayout());
@@ -57,6 +56,7 @@ final class PainelLimpezaTomcat extends JPanel {
         titulo.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
         add(titulo, BorderLayout.NORTH);
 
+        JCheckBox caixaTodos = new JCheckBox("Todos");
         JPanel servicos = new JPanel();
         servicos.setLayout(new BoxLayout(servicos, BoxLayout.Y_AXIS));
         servicos.setOpaque(false);
@@ -68,27 +68,27 @@ final class PainelLimpezaTomcat extends JPanel {
             caixa.setForeground(TEXTO);
             servicos.add(caixa);
             servicos.add(Box.createVerticalStrut(4));
-            caixa.addItemListener(e -> checkBoxTodos.setSelected(
+            caixa.addItemListener(e -> caixaTodos.setSelected(
                     servicosPorCaixa.keySet().stream().allMatch(JCheckBox::isSelected)));
         }
         add(servicos, BorderLayout.CENTER);
 
-        checkBoxTodos.setOpaque(false);
-        checkBoxTodos.setForeground(TEXTO);
-        checkBoxTodos.addActionListener(e -> {
-            boolean selecionado = checkBoxTodos.isSelected();
+        caixaTodos.setOpaque(false);
+        caixaTodos.setForeground(TEXTO);
+        caixaTodos.addActionListener(e -> {
+            boolean selecionado = caixaTodos.isSelected();
             servicosPorCaixa.keySet().forEach(caixa -> caixa.setSelected(selecionado));
         });
         JLabel status = new JLabel(" ");
         status.setForeground(TEXTO);
         status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
-        btnLimparToncat.addActionListener(e -> limparMarcados(status));
-        btnLimparToncat.setForeground(AZUL);
+        botaoLimparTomcat.addActionListener(e -> limparMarcados(status));
+        botaoLimparTomcat.setForeground(AZUL);
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 10));
         rodape.setOpaque(false);
         rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));
-        rodape.add(checkBoxTodos);
-        rodape.add(btnLimparToncat);
+        rodape.add(caixaTodos);
+        rodape.add(botaoLimparTomcat);
         JPanel acoes = new JPanel(new BorderLayout());
         acoes.setOpaque(false);
         acoes.add(rodape, BorderLayout.NORTH);
@@ -103,7 +103,7 @@ final class PainelLimpezaTomcat extends JPanel {
                 .map(Map.Entry::getValue)
                 .collect(Collectors.toList());
 
-        btnLimparToncat.setEnabled(false);
+        botaoLimparTomcat.setEnabled(false);
         status.setText("Limpando...");
         new SwingWorker<Boolean, Void>() {
             @Override
@@ -124,7 +124,7 @@ final class PainelLimpezaTomcat extends JPanel {
                 } catch (ExecutionException e) {
                     status.setText("Erro durante a limpeza: " + e.getCause().getMessage());
                 } finally {
-                    btnLimparToncat.setEnabled(true);
+                    botaoLimparTomcat.setEnabled(true);
                 }
             }
         }.execute();

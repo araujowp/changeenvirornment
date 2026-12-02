@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.3.0 -2026-12-02
+### Alterado
+ - Novo layout
+
 ## 2.2.0 -2026-11-30
 ### Adicionado
  - Copia de arquivos .conf

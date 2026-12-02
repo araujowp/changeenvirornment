@@ -13,7 +13,7 @@ public class MyApp {
 	
 	public static void main(String[] args) {
 		
-		Home home = new Home(1050,500);
+		Home home = new Home(950,500);
 		JFrame frame = home.getFrame();
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 

@@ -1,5 +1,11 @@
 package changeenvironment.ui.swing;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -11,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -78,80 +85,55 @@ public class Home implements Form {
 	JLabel labelVmVisualstoreAdm = Form.createLabel("vm_visualstore_adm");
 
 	JCheckBox checkBoxTodos = new JCheckBox();
-	JLabel labelTodos = Form.createLabel("Selecionar todos");
+	JLabel labelTodos = Form.createLabel("Todos");
 	
 private Map<JCheckBox, JLabel> controlesMap = new LinkedHashMap<>();
 JButton btnLimparToncat = new JButton("Limpar Tomcat");
 
-	@Override
-	public void addControls(JFrame frame) {
-		
-		frame.add(Box.createVerticalStrut(20));
-		JPanel linha1 = Form.addLine();
-		linha1.add(labelBanco);
-		linha1.add(Box.createHorizontalStrut(40));
-		linha1.add(labelBancoDesc);
-        frame.add(linha1);
-        //frame.add(Box.createVerticalStrut(15));
-        
-        JPanel linha2 = Form.addLine();
-        linha2.add(labelCliente);
-        linha2.add(Box.createHorizontalStrut(40));
-        linha2.add(labelClienteDesc);
-        frame.add(linha2);
-        //frame.add(Box.createVerticalStrut(15));
-        
-        JPanel linha3 = Form.addLine();
-        linha3.add(labelEnvironment);
-        linha3.add(Box.createHorizontalStrut(40));
-        linha3.add(labelEnvironmentDesc);
-        frame.add(linha3);
-        //frame.add(Box.createVerticalStrut(15));
-        
-        JPanel linha4 = Form.addLine();
-        linha4.add(labelBancoVS);
-        linha4.add(Box.createHorizontalStrut(40));
-        linha4.add(labelBancoVSDesc);
-        frame.add(linha4);
-		System.out.println("pulei a linha");
-        frame.add(Box.createVerticalStrut(15));
+    private static final Color FUNDO = new Color(0xF4F6F8);
+    private static final Color FAIXA = new Color(0xE7EFF5);
+    private static final Color BORDA = new Color(0xD2DCE4);
+    private static final Color TEXTO = new Color(0x233442);
+    private static final Color AZUL = new Color(0x075A80);
 
-        JPanel linha5 = Form.addLine(25);
-        linha5.add(Box.createHorizontalStrut(10));
-        linha5.add(checkBoxVmAvAdm);
-        linha5.add(labelVmAvAdm);
+    @Override
+    public void addControls(JFrame frame) {
+        JPanel conteudo = new JPanel(new BorderLayout(0, 16));
+        conteudo.setBackground(FUNDO);
+        conteudo.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        linha5.add(Box.createHorizontalStrut(10));
-        linha5.add(checkBoxVmClientesAdm);
-        linha5.add(labelVmClientesAdm);
-        
-		linha5.add(Box.createHorizontalStrut(10));
-        linha5.add(checkBoxVmMobile);
-        linha5.add(labelVmMobile);
+        JPanel configuracao = new JPanel(new GridLayout(1, 4));
+        configuracao.setBackground(FAIXA);
+        configuracao.add(indicador(labelBanco, labelBancoDesc, false));
+        configuracao.add(indicador(labelCliente, labelClienteDesc, true));
+        configuracao.add(indicador(labelEnvironment, labelEnvironmentDesc, true));
+        configuracao.add(indicador(labelBancoVS, labelBancoVSDesc, true));
+        conteudo.add(configuracao, BorderLayout.NORTH);
 
-		linha5.add(Box.createHorizontalStrut(10));
-        linha5.add(checkBoxVmSapintegracao);
-        linha5.add(labelVmSapintegracao);
-		
-		linha5.add(Box.createHorizontalStrut(10));
-        linha5.add(checkBoxVmConveniointegraAdm);
-        linha5.add(labelVmConveniointegraAdm);
-		
-		linha5.add(Box.createHorizontalStrut(10));
-        linha5.add(checkBoxVmCreditoAdm);
-        linha5.add(labelVmCreditoAdm);
-		
-		linha5.add(Box.createHorizontalStrut(10));
-        linha5.add(checkBoxVmAvWs);
-        linha5.add(labelVmAvWs);
-		
-		linha5.add(Box.createHorizontalStrut(10));
-        linha5.add(checkBoxVmVisualstoreAdm);
-        linha5.add(labelVmVisualstoreAdm);
+        JPanel operacoes = new JPanel(new BorderLayout(16, 0));
+        operacoes.setOpaque(false);
+        operacoes.add(painelDeCopia(frame), BorderLayout.CENTER);
+        operacoes.add(painelTomcat(), BorderLayout.EAST);
+        conteudo.add(operacoes, BorderLayout.CENTER);
+        frame.setContentPane(conteudo);
+    }
 
-        frame.add(linha5);
-        
-        // Vincula os checkboxes às suas descrições
+    private JPanel indicador(JLabel rotulo, JLabel valor, boolean divisor) {
+        JPanel painel = new JPanel(new GridLayout(2, 1, 0, 3));
+        painel.setOpaque(false);
+        painel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, divisor ? 1 : 0, 0, 0, BORDA),
+                BorderFactory.createEmptyBorder(12, 16, 12, 16)));
+        rotulo.setForeground(TEXTO);
+        valor.setText("Carregando…");
+        valor.setFont(valor.getFont().deriveFont(Font.BOLD, 18f));
+        valor.setForeground(AZUL);
+        painel.add(rotulo);
+        painel.add(valor);
+        return painel;
+    }
+
+    private JPanel painelTomcat() {
         controlesMap.put(checkBoxVmAvAdm, labelVmAvAdm);
         controlesMap.put(checkBoxVmClientesAdm, labelVmClientesAdm);
         controlesMap.put(checkBoxVmMobile, labelVmMobile);
@@ -161,73 +143,122 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         controlesMap.put(checkBoxVmAvWs, labelVmAvWs);
         controlesMap.put(checkBoxVmVisualstoreAdm, labelVmVisualstoreAdm);
 
-        // Adiciona o botão em uma nova linha
-        frame.add(Box.createVerticalStrut(20));
-        JPanel linha6 = Form.addLine();
-        linha6.add(Box.createHorizontalStrut(10));
-        checkBoxTodos.getAccessibleContext().setAccessibleName(labelTodos.getText());
-        labelTodos.setLabelFor(checkBoxTodos);
+        JPanel painel = new JPanel(new BorderLayout());
+        painel.setBackground(Color.WHITE);
+        painel.setBorder(BorderFactory.createLineBorder(BORDA));
+        JLabel titulo = new JLabel("Limpeza do Tomcat");
+        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 16f));
+        titulo.setForeground(Color.WHITE);
+        titulo.setBackground(AZUL);
+        titulo.setOpaque(true);
+        titulo.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        painel.add(titulo, BorderLayout.NORTH);
+
+        JPanel servicos = new JPanel();
+        servicos.setLayout(new BoxLayout(servicos, BoxLayout.Y_AXIS));
+        servicos.setOpaque(false);
+        servicos.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        controlesMap.forEach((caixa, rotulo) -> {
+            caixa.setText(rotulo.getText());
+            caixa.setOpaque(false);
+            caixa.setForeground(TEXTO);
+            servicos.add(caixa);
+            servicos.add(Box.createVerticalStrut(4));
+            caixa.addItemListener(e -> checkBoxTodos.setSelected(
+                    controlesMap.keySet().stream().allMatch(JCheckBox::isSelected)));
+        });
+        painel.add(servicos, BorderLayout.CENTER);
+
+        checkBoxTodos.setText(labelTodos.getText());
+        checkBoxTodos.setOpaque(false);
+        checkBoxTodos.setForeground(TEXTO);
         checkBoxTodos.addActionListener(e -> {
             boolean selecionado = checkBoxTodos.isSelected();
-            controlesMap.keySet().forEach(checkBox -> checkBox.setSelected(selecionado));
+            controlesMap.keySet().forEach(caixa -> caixa.setSelected(selecionado));
         });
-        controlesMap.keySet().forEach(checkBox -> checkBox.addItemListener(e ->
-                checkBoxTodos.setSelected(controlesMap.keySet().stream().allMatch(JCheckBox::isSelected))));
-        linha6.add(checkBoxTodos);
-        linha6.add(labelTodos);
-        linha6.add(Box.createHorizontalStrut(10));
         btnLimparToncat.addActionListener(e -> limparMarcados());
-        linha6.add(btnLimparToncat);
-        frame.add(linha6);
+        btnLimparToncat.setForeground(AZUL);
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 10));
+        rodape.setOpaque(false);
+        rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));
+        rodape.add(checkBoxTodos);
+        rodape.add(btnLimparToncat);
+        painel.add(rodape, BorderLayout.SOUTH);
+        return painel;
+    }
 
-        frame.add(Box.createVerticalStrut(10));
-        adicionarControlesDeCopia(frame);
+    private JPanel painelDeCopia(JFrame frame) {
+        JPanel painel = new JPanel(new BorderLayout(0, 10));
+        painel.setOpaque(false);
 
-        frame.add(Box.createVerticalGlue());
-	}
-
-    private void adicionarControlesDeCopia(JFrame frame) {
         JList<Path> origens = new JList<>();
+        origens.setFont(origens.getFont().deriveFont(14f));
+        origens.setBackground(Color.WHITE);
+        origens.setForeground(TEXTO);
+        origens.setSelectionBackground(AZUL);
+        origens.setSelectionForeground(Color.WHITE);
         origens.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         origens.setVisibleRowCount(15);
         DefaultListCellRenderer renderizador = new DefaultListCellRenderer();
-        origens.setCellRenderer((lista, pasta, indice, selecionado, foco) ->
-                renderizador.getListCellRendererComponent(lista, pasta.getFileName(), indice, selecionado, foco));
+        origens.setCellRenderer((lista, pasta, indice, selecionado, foco) -> {
+            JLabel linha = (JLabel) renderizador.getListCellRendererComponent(
+                    lista, pasta.getFileName(), indice, selecionado, foco);
+            linha.setBorder(BorderFactory.createCompoundBorder(linha.getBorder(),
+                    BorderFactory.createEmptyBorder(3, 10, 3, 10)));
+            return linha;
+        });
         origens.setPrototypeCellValue(Path.of("VMIX_HOME-config-pasta-de-origem"));
 
-        JLabel rotuloOrigem = new JLabel();
+        JLabel rotuloOrigem = new JLabel("Clientes em VMIX_HOME\\config");
+        rotuloOrigem.setFont(rotuloOrigem.getFont().deriveFont(Font.BOLD, 15f));
+        rotuloOrigem.setForeground(TEXTO);
         rotuloOrigem.setLabelFor(origens);
         JButton atualizar = new JButton("Atualizar pastas");
         JButton voltar = new JButton("Voltar");
         voltar.setEnabled(false);
-        JPanel linhaOrigem = Form.addLine(28);
-        linhaOrigem.add(rotuloOrigem);
-        linhaOrigem.add(Box.createHorizontalStrut(10));
-        linhaOrigem.add(atualizar);
-        linhaOrigem.add(Box.createHorizontalStrut(10));
-        linhaOrigem.add(voltar);
-        frame.add(linhaOrigem);
-        frame.add(new JScrollPane(origens));
+        atualizar.setForeground(AZUL);
+        JPanel navegacao = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        navegacao.setOpaque(false);
+        navegacao.add(atualizar);
+        navegacao.add(voltar);
+        JPanel linhaOrigem = new JPanel(new BorderLayout(8, 0));
+        linhaOrigem.setOpaque(false);
+        linhaOrigem.add(rotuloOrigem, BorderLayout.CENTER);
+        linhaOrigem.add(navegacao, BorderLayout.EAST);
+        painel.add(linhaOrigem, BorderLayout.NORTH);
+
+        JScrollPane lista = new JScrollPane(origens, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        lista.setBorder(BorderFactory.createLineBorder(BORDA));
+        painel.add(lista, BorderLayout.CENTER);
 
         JLabel rotuloDestino = new JLabel();
         try {
-            rotuloDestino.setText("Destino em " + configuracaoCopiador.caminhoDestino());
+            rotuloDestino.setText("VMIX_HOME: " + configuracaoCopiador.caminhoDestino());
         } catch (IOException e) {
             rotuloDestino.setText("Destino indisponível. " + e.getMessage());
         }
         rotuloDestino.setToolTipText(rotuloDestino.getText());
-        JButton copiar = new JButton("Copiar arquivos .conf");
+        rotuloDestino.setOpaque(true);
+        rotuloDestino.setBackground(FAIXA);
+        rotuloDestino.setForeground(TEXTO);
+        rotuloDestino.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        JButton copiar = new JButton("Copiar .conf");
+        copiar.setForeground(AZUL);
         copiar.setEnabled(false);
-        JPanel linhaDestino = Form.addLine(30);
-        linhaDestino.add(rotuloDestino);
-        linhaDestino.add(Box.createHorizontalStrut(10));
-        linhaDestino.add(copiar);
-        frame.add(linhaDestino);
+        JPanel linhaDestino = new JPanel(new BorderLayout(10, 0));
+        linhaDestino.setOpaque(false);
+        linhaDestino.add(rotuloDestino, BorderLayout.CENTER);
+        linhaDestino.add(copiar, BorderLayout.EAST);
 
         JLabel status = new JLabel(" ");
-        JPanel linhaStatus = Form.addLine(22);
-        linhaStatus.add(status);
-        frame.add(linhaStatus);
+        status.setForeground(TEXTO);
+        status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
+        JPanel rodape = new JPanel(new BorderLayout(0, 8));
+        rodape.setOpaque(false);
+        rodape.add(linhaDestino, BorderLayout.NORTH);
+        rodape.add(status, BorderLayout.SOUTH);
+        painel.add(rodape, BorderLayout.SOUTH);
 
         origens.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -254,6 +285,7 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
         copiar.addActionListener(e -> copiarConfiguracoes(frame, origens, atualizar, voltar, copiar, status,
                 origens.getSelectedValue()));
         carregarOrigens(origens, rotuloOrigem, atualizar, voltar, status, null);
+        return painel;
     }
 
     private Path pastaAberta;
@@ -261,8 +293,8 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
     private void carregarOrigens(JList<Path> origens, JLabel rotuloOrigem, JButton atualizar, JButton voltar,
             JLabel status, Path pasta) {
         pastaAberta = pasta;
-        rotuloOrigem.setText(pasta == null ? "Clientes em VMIX_HOME\\config"
-                : "Ambientes do cliente " + pasta.getFileName());
+        rotuloOrigem.setText(pasta == null ? "Clientes"
+                : "Ambientes " + pasta.getFileName());
         atualizar.setEnabled(false);
         voltar.setEnabled(false);
         origens.clearSelection();
@@ -429,12 +461,12 @@ JButton btnLimparToncat = new JButton("Limpar Tomcat");
 		
 		JFrame frame = new JFrame("Change Environment");
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		frame.setLayout(new BoxLayout(frame.getContentPane(), BoxLayout.Y_AXIS));
 		addControls(frame);
 		configControls(frame);
 		frame.pack();
-		frame.setMinimumSize(frame.getSize());
-		frame.setSize(Math.max(with, frame.getWidth()), Math.max(height, frame.getHeight()));
+		Dimension tamanho = frame.getSize();
+		frame.setMinimumSize(new Dimension(Math.max(920, tamanho.width), tamanho.height));
+		frame.setSize(Math.max(with, frame.getMinimumSize().width), Math.max(height, tamanho.height));
 		return frame;
 	}
 

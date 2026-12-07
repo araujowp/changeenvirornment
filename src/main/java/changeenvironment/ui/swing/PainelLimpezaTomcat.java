@@ -37,7 +37,7 @@ final class PainelLimpezaTomcat extends JPanel {
     private static final long serialVersionUID = 1L;
     private final Map<JCheckBox, Path> arquivosPorCaixa = new LinkedHashMap<>();
     private final JPanel arquivos = new JPanel();
-    private final JCheckBox caixaTodos = new JCheckBox("Todos");
+    private final JCheckBox caixaTodos = new JCheckBox();
     private final JLabel status = new JLabel(" ");
     private final JButton botaoLimparTomcat;
 
@@ -49,10 +49,12 @@ final class PainelLimpezaTomcat extends JPanel {
         JLabel titulo = new JLabel("Tomcat");
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 16f));
         titulo.setForeground(Color.WHITE);
-        titulo.setBackground(AZUL);
-        titulo.setOpaque(true);
-        titulo.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
-        add(titulo, BorderLayout.NORTH);
+        JPanel faixaTitulo = new JPanel(new BorderLayout(6, 0));
+        faixaTitulo.setBackground(AZUL);
+        faixaTitulo.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        faixaTitulo.add(caixaTodos, BorderLayout.WEST);
+        faixaTitulo.add(titulo, BorderLayout.CENTER);
+        add(faixaTitulo, BorderLayout.NORTH);
 
         arquivos.setLayout(new BoxLayout(arquivos, BoxLayout.Y_AXIS));
         arquivos.setBackground(Color.WHITE);
@@ -61,10 +63,10 @@ final class PainelLimpezaTomcat extends JPanel {
         lista.setBorder(BorderFactory.createEmptyBorder());
         lista.setPreferredSize(new Dimension(0, 220));
         JLabel nome = new JLabel("Nome");
-        JLabel extensao = new JLabel("Extensão");
+        JLabel tipo = new JLabel("Tipo", JLabel.CENTER);
         nome.setFont(nome.getFont().deriveFont(Font.BOLD));
-        extensao.setFont(extensao.getFont().deriveFont(Font.BOLD));
-        JPanel cabecalho = criarLinha(nome, extensao);
+        tipo.setFont(tipo.getFont().deriveFont(Font.BOLD));
+        JPanel cabecalho = criarLinha(nome, tipo);
         cabecalho.setOpaque(true);
         cabecalho.setBackground(Color.WHITE);
         cabecalho.setBorder(BorderFactory.createCompoundBorder(
@@ -74,7 +76,8 @@ final class PainelLimpezaTomcat extends JPanel {
         add(lista, BorderLayout.CENTER);
 
         caixaTodos.setOpaque(false);
-        caixaTodos.setForeground(TEXTO);
+        caixaTodos.setToolTipText("Selecionar ou desmarcar todos os arquivos");
+        caixaTodos.getAccessibleContext().setAccessibleName("Selecionar ou desmarcar todos os arquivos");
         caixaTodos.addActionListener(e -> {
             boolean selecionado = caixaTodos.isSelected();
             arquivosPorCaixa.keySet().forEach(caixa -> caixa.setSelected(selecionado));
@@ -85,7 +88,6 @@ final class PainelLimpezaTomcat extends JPanel {
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 10));
         rodape.setOpaque(false);
         rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));
-        rodape.add(caixaTodos);
         rodape.add(botaoLimparTomcat);
         JPanel acoes = new JPanel(new BorderLayout());
         acoes.setOpaque(false);
@@ -143,8 +145,10 @@ final class PainelLimpezaTomcat extends JPanel {
         caixa.setOpaque(false);
         caixa.setForeground(TEXTO);
         arquivosPorCaixa.put(caixa, arquivo);
-        JLabel tipo = new JLabel("WAR_X".equals(extensao) ? "X" : extensao);
-        tipo.setToolTipText("." + nomeCompleto.substring(ponto + 1));
+        JLabel tipo = new JLabel("WAR_X".equals(extensao) ? "X" : extensao.substring(0, 1), JLabel.CENTER);
+        String descricaoTipo = "." + nomeCompleto.substring(ponto + 1);
+        tipo.setToolTipText(descricaoTipo);
+        tipo.getAccessibleContext().setAccessibleName(descricaoTipo);
         JPanel linha = criarLinha(caixa, tipo);
         linha.setMaximumSize(new Dimension(Integer.MAX_VALUE, linha.getPreferredSize().height));
         arquivos.add(linha);
@@ -161,7 +165,7 @@ final class PainelLimpezaTomcat extends JPanel {
         linha.setOpaque(false);
         nome.setForeground(TEXTO);
         extensao.setForeground(TEXTO);
-        extensao.setPreferredSize(new Dimension(80, extensao.getPreferredSize().height));
+        extensao.setPreferredSize(new Dimension(44, extensao.getPreferredSize().height));
         linha.add(nome, BorderLayout.CENTER);
         linha.add(extensao, BorderLayout.EAST);
         return linha;

@@ -38,11 +38,25 @@ public class Home implements Form {
         indicadores = new PainelIndicadoresConfiguracao(new ConfiguracaoLeitor(configuracaoCopiador));
         conteudo.add(indicadores, BorderLayout.NORTH);
 
-        JPanel operacoes = new JPanel(new BorderLayout(16, 0));
+        int espacoEntrePaineis = 16;
+        PainelCopiaConfiguracoes copia = new PainelCopiaConfiguracoes(configuracaoCopiador, indicadores::atualizar);
+        PainelLimpezaTomcat tomcat = new PainelLimpezaTomcat();
+        JPanel operacoes = new JPanel(new BorderLayout(espacoEntrePaineis, 0)) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void doLayout() {
+                int colunas = PainelIndicadoresConfiguracao.TOTAL_COLUNAS;
+                int larguraColuna = getWidth() / colunas;
+                // O GridLayout centraliza as colunas quando sobram pixels na divisão.
+                int inicioBancoVs = (getWidth() % colunas) / 2 + (colunas - 1) * larguraColuna;
+                copia.setBounds(0, 0, Math.max(0, inicioBancoVs - espacoEntrePaineis), getHeight());
+                tomcat.setBounds(inicioBancoVs, 0, getWidth() - inicioBancoVs, getHeight());
+            }
+        };
         operacoes.setOpaque(false);
-        operacoes.add(new PainelCopiaConfiguracoes(configuracaoCopiador, indicadores::atualizar),
-                BorderLayout.CENTER);
-        operacoes.add(new PainelLimpezaTomcat(), BorderLayout.EAST);
+        operacoes.add(copia, BorderLayout.CENTER);
+        operacoes.add(tomcat, BorderLayout.EAST);
         conteudo.add(operacoes, BorderLayout.CENTER);
         frame.setContentPane(conteudo);
     }

@@ -46,7 +46,7 @@ final class PainelLimpezaTomcat extends JPanel {
 
         setBackground(Color.WHITE);
         setBorder(BorderFactory.createLineBorder(BORDA));
-        JLabel titulo = new JLabel("Limpeza do Tomcat");
+        JLabel titulo = new JLabel("Tomcat");
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 16f));
         titulo.setForeground(Color.WHITE);
         titulo.setBackground(AZUL);
@@ -81,7 +81,7 @@ final class PainelLimpezaTomcat extends JPanel {
         });
         status.setForeground(TEXTO);
         status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
-        botaoLimparTomcat = Form.criarBotao("Limpar Tomcat", e -> limparMarcados());
+        botaoLimparTomcat = Form.criarBotao("Limpar", e -> limparMarcados());
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 10));
         rodape.setOpaque(false);
         rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));

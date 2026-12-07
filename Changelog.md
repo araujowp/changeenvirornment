@@ -1,8 +1,14 @@
 # Histórico de mudanças
 
+## 2.4.3 — 2026-12-07
+
+### Alterado
+- O painel **Tomcat** foi alinhado com **Banco de dados VS** 
+- Botão Limpar tomcat passou a exibir apenas **Limpar**.
+
 ## 2.4.2 — 2026-07-12
 ### Adicionando
- - Painel de toncat lista, extensões.
+ - Painel de tomcat lista, extensões.
 
 ## 2.4.1 — 2026-12-02
 

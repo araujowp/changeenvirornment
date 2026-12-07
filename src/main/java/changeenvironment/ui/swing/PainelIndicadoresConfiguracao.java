@@ -21,6 +21,7 @@ import changeenvironment.service.ConfiguracaoLeitor;
 final class PainelIndicadoresConfiguracao extends JPanel {
 
     private static final long serialVersionUID = 1L;
+    static final int TOTAL_COLUNAS = 4;
     private static final ConfiguracaoAmbiente CONFIGURACAO_INDISPONIVEL =
             new ConfiguracaoAmbiente(null, null, null, null);
 
@@ -36,7 +37,7 @@ final class PainelIndicadoresConfiguracao extends JPanel {
     private SwingWorker<ConfiguracaoAmbiente, Void> leituraConfiguracao;
 
     PainelIndicadoresConfiguracao(ConfiguracaoLeitor configuracaoLeitor) {
-        super(new GridLayout(1, 4));
+        super(new GridLayout(1, TOTAL_COLUNAS));
         this.configuracaoLeitor = configuracaoLeitor;
         setBackground(FAIXA);
         add(indicador(Form.createLabelTitle("Banco de dados"), valorBancoAv, false));

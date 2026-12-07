@@ -12,6 +12,7 @@ import java.util.concurrent.ExecutionException;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingWorker;
 
@@ -82,7 +83,9 @@ final class PainelIndicadoresConfiguracao extends JPanel {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
                     exibirConfiguracao(CONFIGURACAO_INDISPONIVEL);
-                    System.err.println("Erro ao atualizar a configuração: " + e.getCause().getMessage());
+                    JOptionPane.showMessageDialog(PainelIndicadoresConfiguracao.this,
+                            "Erro ao atualizar a configuração: " + e.getCause().getMessage(),
+                            "Configurações", JOptionPane.ERROR_MESSAGE);
                 }
                 revalidate();
                 repaint();

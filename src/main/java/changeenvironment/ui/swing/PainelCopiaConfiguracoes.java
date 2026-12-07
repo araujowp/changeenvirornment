@@ -24,6 +24,7 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
@@ -41,7 +42,6 @@ final class PainelCopiaConfiguracoes extends JPanel {
     private final JButton botaoAtualizar;
     private final JButton botaoVoltar;
     private final JButton botaoCopiar;
-    private final JLabel status = new JLabel(" ");
     private Path pastaAberta;
 
     PainelCopiaConfiguracoes(ConfiguracaoCopiador configuracaoCopiador, Runnable aoConcluirCopia) {
@@ -92,7 +92,9 @@ final class PainelCopiaConfiguracoes extends JPanel {
         try {
             rotuloDestino.setText("VMIX_HOME: " + configuracaoCopiador.caminhoDestino());
         } catch (IOException e) {
-            rotuloDestino.setText("Destino indisponível. " + e.getMessage());
+            rotuloDestino.setText("VMIX_HOME");
+            javax.swing.SwingUtilities.invokeLater(() -> notificar(
+                    "Destino indisponível. " + e.getMessage(), JOptionPane.ERROR_MESSAGE));
         }
         rotuloDestino.setToolTipText(rotuloDestino.getText());
         rotuloDestino.setOpaque(true);
@@ -113,13 +115,7 @@ final class PainelCopiaConfiguracoes extends JPanel {
         linhaDestino.add(rotuloDestino, BorderLayout.CENTER);
         linhaDestino.add(painelBotoes, BorderLayout.EAST);
 
-        status.setForeground(TEXTO);
-        status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
-        JPanel rodape = new JPanel(new BorderLayout(0, 8));
-        rodape.setOpaque(false);
-        rodape.add(linhaDestino, BorderLayout.NORTH);
-        rodape.add(status, BorderLayout.SOUTH);
-        add(rodape, BorderLayout.SOUTH);
+        add(linhaDestino, BorderLayout.SOUTH);
 
         origens.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -151,7 +147,6 @@ final class PainelCopiaConfiguracoes extends JPanel {
         botaoVoltar.setEnabled(false);
         origens.clearSelection();
         origens.setEnabled(false);
-        status.setText("Carregando pastas de origem...");
         new SwingWorker<List<Path>, Void>() {
             @Override
             protected List<Path> doInBackground() throws IOException {
@@ -164,18 +159,17 @@ final class PainelCopiaConfiguracoes extends JPanel {
                     List<Path> pastas = get();
                     origens.setListData(pastas.toArray(new Path[0]));
                     if (pastas.isEmpty()) {
-                        status.setText(pasta == null ? "Nenhum cliente encontrado." : "Nenhum ambiente encontrado.");
+                        notificar(pasta == null ? "Nenhum cliente encontrado." : "Nenhum ambiente encontrado.",
+                                JOptionPane.INFORMATION_MESSAGE);
                     } else {
                         origens.ensureIndexIsVisible(0);
-                        status.setText(pasta == null ? "Dê um duplo clique em um cliente para ver seus ambientes."
-                                : "Selecione o ambiente de origem para copiar os arquivos .conf.");
                     }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    status.setText("Carregamento interrompido.");
+                    notificar("Carregamento interrompido.", JOptionPane.WARNING_MESSAGE);
                 } catch (ExecutionException e) {
                     origens.setListData(new Path[0]);
-                    status.setText("Erro ao listar pastas. " + e.getCause().getMessage());
+                    notificar("Erro ao listar pastas. " + e.getCause().getMessage(), JOptionPane.ERROR_MESSAGE);
                 } finally {
                     origens.setEnabled(true);
                     botaoAtualizar.setEnabled(true);
@@ -187,17 +181,16 @@ final class PainelCopiaConfiguracoes extends JPanel {
 
     private void abrirDestino(JButton botaoAbrir) {
         botaoAbrir.setEnabled(false);
-        status.setText("Abrindo pasta de destino...");
         new SwingWorker<String, Void>() {
             @Override
             protected String doInBackground() throws IOException {
                 Path destino = configuracaoCopiador.caminhoDestino();
                 if (!Files.isDirectory(destino)) {
-                    return "Pasta de destino não encontrada.";
+                    throw new IOException("Pasta de destino não encontrada.");
                 }
                 if (!Desktop.isDesktopSupported()
                         || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
-                    return "Abertura de pastas não suportada.";
+                    throw new IOException("Abertura de pastas não suportada.");
                 }
                 Desktop.getDesktop().open(destino.toFile());
                 return "Pasta de destino aberta.";
@@ -206,12 +199,13 @@ final class PainelCopiaConfiguracoes extends JPanel {
             @Override
             protected void done() {
                 try {
-                    status.setText(get());
+                    notificar(get(), JOptionPane.INFORMATION_MESSAGE);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    status.setText("Abertura da pasta interrompida.");
+                    notificar("Abertura da pasta interrompida.", JOptionPane.WARNING_MESSAGE);
                 } catch (ExecutionException e) {
-                    status.setText("Erro ao abrir pasta de destino: " + e.getCause().getMessage());
+                    notificar("Erro ao abrir pasta de destino: " + e.getCause().getMessage(),
+                            JOptionPane.ERROR_MESSAGE);
                 } finally {
                     botaoAbrir.setEnabled(true);
                 }
@@ -224,7 +218,6 @@ final class PainelCopiaConfiguracoes extends JPanel {
         botaoAtualizar.setEnabled(false);
         botaoVoltar.setEnabled(false);
         botaoCopiar.setEnabled(false);
-        status.setText("Copiando arquivos .conf...");
         new SwingWorker<Integer, Void>() {
             @Override
             protected Integer doInBackground() throws IOException {
@@ -237,12 +230,13 @@ final class PainelCopiaConfiguracoes extends JPanel {
                     int copiados = get();
                     String mensagem = copiados == 0 ? "Nenhum arquivo .conf encontrado na pasta de origem."
                             : copiados + " arquivo(s) .conf copiado(s) para a pasta de destino.";
-                    status.setText(mensagem);
+                    notificar(mensagem, JOptionPane.INFORMATION_MESSAGE);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    status.setText("Cópia interrompida.");
+                    notificar("Cópia interrompida.", JOptionPane.WARNING_MESSAGE);
                 } catch (ExecutionException e) {
-                    status.setText("Erro ao copiar configurações. " + e.getCause().getMessage());
+                    notificar("Erro ao copiar configurações. " + e.getCause().getMessage(),
+                            JOptionPane.ERROR_MESSAGE);
                 } finally {
                     aoConcluirCopia.run();
                     origens.setEnabled(true);
@@ -252,5 +246,9 @@ final class PainelCopiaConfiguracoes extends JPanel {
                 }
             }
         }.execute();
+    }
+
+    private void notificar(String mensagem, int tipo) {
+        JOptionPane.showMessageDialog(this, mensagem, "Configurações", tipo);
     }
 }

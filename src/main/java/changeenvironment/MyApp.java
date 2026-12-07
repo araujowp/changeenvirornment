@@ -6,6 +6,7 @@ import java.net.URL;
 
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 import changeenvironment.ui.swing.Home;
@@ -31,12 +32,12 @@ public class MyApp {
 				frame.setIconImage(iconImage);
 				setTaskbarIcon(iconImage);
 			} else {
-				System.err.println("Icone não encontrado!");
+				JOptionPane.showMessageDialog(frame, "Ícone da aplicação não encontrado.",
+						"Change Environment", JOptionPane.WARNING_MESSAGE);
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		} catch (Throwable t) {
-			t.printStackTrace();
+		} catch (RuntimeException | LinkageError e) {
+			JOptionPane.showMessageDialog(frame, "Falha ao configurar o ícone da aplicação: " + e.getMessage(),
+					"Change Environment", JOptionPane.WARNING_MESSAGE);
 		}
 
 		frame.setVisible(true);
@@ -44,15 +45,11 @@ public class MyApp {
 
 	private static void setTaskbarIcon(Image iconImage) {
 		
-		try {			
-			if (Taskbar.isTaskbarSupported()) {
-				Taskbar taskbar = Taskbar.getTaskbar();
-				if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
-					taskbar.setIconImage(iconImage);
-				}
+		if (Taskbar.isTaskbarSupported()) {
+			Taskbar taskbar = Taskbar.getTaskbar();
+			if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+				taskbar.setIconImage(iconImage);
 			}
-		}catch(Throwable t) {
-			System.err.println("Icone não encontrado!");
 		}
 	}
 

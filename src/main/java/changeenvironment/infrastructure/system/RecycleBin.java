@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 
 public class RecycleBin {
 
-    public static boolean clean() throws IOException, InterruptedException {
+    public static void clean() throws IOException, InterruptedException {
         String os = System.getProperty("os.name").toLowerCase();
         if (!os.contains("win")) {
             throw new UnsupportedOperationException("Suportado apenas no Windows.");
@@ -50,10 +50,8 @@ public class RecycleBin {
 
         int exitCode = process.waitFor();
         if (exitCode != 0) {
-            System.err.println("Erro ao limpar lixeira. ExitCode: " + exitCode);
-            System.err.println("Detalhes: " + output);
+            throw new IOException("Falha ao esvaziar a lixeira (código " + exitCode + "). " + output.toString().trim());
         }
 
-        return exitCode == 0;
     }
 }

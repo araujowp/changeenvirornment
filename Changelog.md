@@ -3,11 +3,14 @@
 ## 2.4.3 — 2026-12-07
 
 ### Alterado
+- As notificações da interface gráfica passaram a ser exibidas em caixas de mensagem.
 - O painel **Tomcat** foi alinhado com **Banco de dados VS** 
 - Botão Limpar tomcat passou a exibir apenas **Limpar**.
 - Troca de extensão para tipo.
 - A caixa de seleção geral ficou à esquerda do título **Tomcat**. A coluna **Tipo** mostra **J** para `.jar`, **W** para `.war` e **X** para `.war_x`.
 - Centralizar limpar e ativar.
+
+### Adicionando
 - **Ativar** copia arquivos `.war_x` para `.war`, validando conflitos.
 
 ## 2.4.2 — 2026-07-12

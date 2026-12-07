@@ -12,7 +12,7 @@ public class ReadConf {
 		this.path = path;
 	}
 	
-	public String getTag(String tagDescription) {
+	public String getTag(String tagDescription) throws IOException {
 		if (tagDescription == null) {
             return null;
         }
@@ -45,15 +45,14 @@ public class ReadConf {
                 }
             }
         } catch (IOException e) {
-            System.err.println("Erro ao ler o arquivo de configuração: " + path);
-            e.printStackTrace();
+            throw new IOException("Erro ao ler o arquivo de configuração: " + path, e);
         }
 
         return null;
 	}
 
 	
-	public static void main(String[] args) {
+	public static void main(String[] args) throws IOException {
 		
 		String caminho = "C:/visualmix/config/vm_av_adm.conf";
 		

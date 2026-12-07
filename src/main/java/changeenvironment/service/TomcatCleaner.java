@@ -1,6 +1,7 @@
 package changeenvironment.service;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -31,27 +32,23 @@ public class TomcatCleaner {
             throw new IllegalArgumentException("O nome do WAR não pode ser nulo ou vazio.");
         }
 
-        System.out.println("Nome do war: " + nomeWar);
-
         Path baseDir = caminhoBase();
-
-        // 1. Apagar <nome_war>.war de webapps
         Path warFile = baseDir.resolve("webapps").resolve(nomeWar + ".war");
-        System.out.println("Apagando " + nomeWar + ".war de webapps...");
-        apagarCaminho(warFile);
-
-        limparPastasDeploy(baseDir, nomeWar);
+        try {
+            apagarCaminho(warFile);
+            limparPastasDeploy(baseDir, nomeWar);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
-    private static void limparPastasDeploy(Path baseDir, String nomeWar) {
+    private static void limparPastasDeploy(Path baseDir, String nomeWar) throws IOException {
         // 2. Apagar pasta <nome_war> de webapps
         Path webappsDir = baseDir.resolve("webapps").resolve(nomeWar);
-        System.out.println("Apagando pasta " + nomeWar + " de webapps...");
         apagarCaminho(webappsDir);
 
         // 3. Apagar pasta <nome_war> de work\Catalina\localhost
         Path workDir = baseDir.resolve("work").resolve("Catalina").resolve("localhost").resolve(nomeWar);
-        System.out.println("Apagando pasta " + nomeWar + " de work\\Catalina\\localhost...");
         apagarCaminho(workDir);
     }
 
@@ -59,24 +56,17 @@ public class TomcatCleaner {
      * Equivalente ao "del" e "rmdir /s /q".
      * Apaga um arquivo ou um diretório inteiro recursivamente, sem lançar erro se não existir.
      */
-    private static void apagarCaminho(Path alvo) {
-        if (!Files.exists(alvo)) {
-            System.out.println(" -> Não encontrado (ignorado): " + alvo);
+    private static void apagarCaminho(Path alvo) throws IOException {
+        if (Files.notExists(alvo)) {
             return;
         }
 
         try (Stream<Path> walk = Files.walk(alvo)) {
-            walk.sorted(Comparator.reverseOrder()) // Ordena de trás para frente para apagar arquivos antes das pastas
-                .forEach(caminho -> {
-                    try {
-                        Files.delete(caminho);
-                    } catch (IOException e) {
-                        System.err.println(" -> Falha ao apagar: " + caminho + " (" + e.getMessage() + ")");
-                    }
-                });
-            System.out.println(" -> Removido com sucesso: " + alvo);
-        } catch (IOException e) {
-            System.err.println(" -> Erro ao percorrer o diretório: " + alvo + " (" + e.getMessage() + ")");
+            for (Path caminho : walk.sorted(Comparator.reverseOrder()).toArray(Path[]::new)) {
+                Files.deleteIfExists(caminho);
+            }
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
         }
     }
 

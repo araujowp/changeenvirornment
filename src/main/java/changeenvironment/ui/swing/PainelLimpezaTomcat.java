@@ -42,7 +42,6 @@ final class PainelLimpezaTomcat extends JPanel {
     private final Map<JCheckBox, Path> arquivosPorCaixa = new LinkedHashMap<>();
     private final JPanel arquivos = new ListaArquivos();
     private final JCheckBox caixaTodos = new JCheckBox();
-    private final JLabel status = new JLabel(" ");
     private final JButton botaoLimparTomcat;
     private final JButton botaoAtivar;
 
@@ -87,8 +86,6 @@ final class PainelLimpezaTomcat extends JPanel {
             boolean selecionado = caixaTodos.isSelected();
             arquivosPorCaixa.keySet().forEach(caixa -> caixa.setSelected(selecionado));
         });
-        status.setForeground(TEXTO);
-        status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
         botaoLimparTomcat = Form.criarBotao("Limpar", e -> limparMarcados());
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 10));
         rodape.setOpaque(false);
@@ -96,16 +93,11 @@ final class PainelLimpezaTomcat extends JPanel {
         rodape.add(botaoLimparTomcat);
         botaoAtivar = Form.criarBotao("Ativar", e -> ativarMarcados());
         rodape.add(botaoAtivar);
-        JPanel acoes = new JPanel(new BorderLayout());
-        acoes.setOpaque(false);
-        acoes.add(rodape, BorderLayout.NORTH);
-        status.setBorder(BorderFactory.createEmptyBorder(0, 12, 8, 12));
-        acoes.add(status, BorderLayout.SOUTH);
-        add(acoes, BorderLayout.SOUTH);
-        carregarArquivos(null);
+        add(rodape, BorderLayout.SOUTH);
+        carregarArquivos(true);
     }
 
-    private void carregarArquivos(String mensagem) {
+    private void carregarArquivos(boolean avisarSeVazio) {
         arquivosPorCaixa.clear();
         arquivos.removeAll();
         arquivos.revalidate();
@@ -114,7 +106,6 @@ final class PainelLimpezaTomcat extends JPanel {
         caixaTodos.setEnabled(false);
         botaoLimparTomcat.setEnabled(false);
         botaoAtivar.setEnabled(false);
-        status.setText("Carregando arquivos...");
 
         new SwingWorker<List<Path>, Void>() {
             @Override
@@ -132,13 +123,14 @@ final class PainelLimpezaTomcat extends JPanel {
                     arquivos.revalidate();
                     arquivos.repaint();
                     caixaTodos.setEnabled(!encontrados.isEmpty());
-                    status.setText(mensagem != null ? mensagem
-                            : encontrados.isEmpty() ? "Nenhum arquivo de deploy encontrado." : " ");
+                    if (avisarSeVazio && encontrados.isEmpty()) {
+                        notificar("Nenhum arquivo de deploy encontrado.", JOptionPane.INFORMATION_MESSAGE);
+                    }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    status.setText("Listagem interrompida.");
+                    notificar("Listagem interrompida.", JOptionPane.WARNING_MESSAGE);
                 } catch (ExecutionException e) {
-                    status.setText("Falha ao listar webapps: " + e.getCause().getMessage());
+                    notificar("Falha ao listar webapps: " + e.getCause().getMessage(), JOptionPane.ERROR_MESSAGE);
                 }
             }
         }.execute();
@@ -222,12 +214,11 @@ final class PainelLimpezaTomcat extends JPanel {
         boolean temTipoInvalido = selecionados.stream().anyMatch(arquivo ->
                 !arquivo.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".war_x"));
         if (temTipoInvalido) {
-            status.setText("Selecione apenas arquivos do tipo X.");
+            notificar("Selecione apenas arquivos do tipo X.", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         bloquearControles();
-        status.setText("Ativando arquivos...");
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() throws IOException {
@@ -238,9 +229,11 @@ final class PainelLimpezaTomcat extends JPanel {
             @Override
             protected void done() {
                 String resultado;
+                int tipo = JOptionPane.WARNING_MESSAGE;
                 try {
                     get();
                     resultado = "Ativação finalizada.";
+                    tipo = JOptionPane.INFORMATION_MESSAGE;
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     resultado = "Ativação interrompida.";
@@ -252,10 +245,9 @@ final class PainelLimpezaTomcat extends JPanel {
                     if (falha.getSuppressed().length > 0) {
                         resultado += " Não foi possível desfazer todas as cópias.";
                     }
-                    JOptionPane.showMessageDialog(PainelLimpezaTomcat.this, resultado,
-                            "Ativação do Tomcat", JOptionPane.WARNING_MESSAGE);
                 }
-                carregarArquivos(resultado);
+                notificar(resultado, tipo);
+                carregarArquivos(false);
             }
         }.execute();
     }
@@ -271,31 +263,38 @@ final class PainelLimpezaTomcat extends JPanel {
         List<Path> selecionados = arquivosSelecionados();
 
         bloquearControles();
-        status.setText("Limpando...");
-        new SwingWorker<Boolean, Void>() {
+        new SwingWorker<Void, Void>() {
             @Override
-            protected Boolean doInBackground() throws IOException, InterruptedException {
+            protected Void doInBackground() throws IOException, InterruptedException {
                 for (Path arquivo : selecionados) {
                     TomcatCleaner.limparArquivoDeploy(arquivo);
                 }
-                return RecycleBin.clean();
+                RecycleBin.clean();
+                return null;
             }
 
             @Override
             protected void done() {
                 String resultado;
+                int tipo = JOptionPane.WARNING_MESSAGE;
                 try {
-                    resultado = get() ? "Limpeza finalizada. Lixeira esvaziada."
-                            : "Limpeza finalizada. Falha ao esvaziar a lixeira.";
+                    get();
+                    resultado = "Limpeza finalizada. Lixeira esvaziada.";
+                    tipo = JOptionPane.INFORMATION_MESSAGE;
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     resultado = "Limpeza interrompida.";
                 } catch (ExecutionException e) {
                     resultado = "Erro durante a limpeza: " + e.getCause().getMessage();
                 }
-                carregarArquivos(resultado);
+                notificar(resultado, tipo);
+                carregarArquivos(false);
             }
         }.execute();
+    }
+
+    private void notificar(String mensagem, int tipo) {
+        JOptionPane.showMessageDialog(this, mensagem, "Tomcat", tipo);
     }
 }
 

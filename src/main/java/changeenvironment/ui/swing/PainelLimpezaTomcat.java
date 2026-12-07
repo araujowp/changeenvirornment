@@ -9,6 +9,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Rectangle;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -27,6 +28,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.Scrollable;
 import javax.swing.SwingWorker;
 
 import changeenvironment.infrastructure.system.RecycleBin;
@@ -36,10 +38,11 @@ final class PainelLimpezaTomcat extends JPanel {
 
     private static final long serialVersionUID = 1L;
     private final Map<JCheckBox, Path> arquivosPorCaixa = new LinkedHashMap<>();
-    private final JPanel arquivos = new JPanel();
+    private final JPanel arquivos = new ListaArquivos();
     private final JCheckBox caixaTodos = new JCheckBox();
     private final JLabel status = new JLabel(" ");
     private final JButton botaoLimparTomcat;
+    private final JButton botaoAtivar;
 
     PainelLimpezaTomcat() {
         super(new BorderLayout());
@@ -85,10 +88,12 @@ final class PainelLimpezaTomcat extends JPanel {
         status.setForeground(TEXTO);
         status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
         botaoLimparTomcat = Form.criarBotao("Limpar", e -> limparMarcados());
-        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 10));
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 10));
         rodape.setOpaque(false);
         rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));
         rodape.add(botaoLimparTomcat);
+        botaoAtivar = Form.criarBotao("Ativar", e -> validarAtivacao());
+        rodape.add(botaoAtivar);
         JPanel acoes = new JPanel(new BorderLayout());
         acoes.setOpaque(false);
         acoes.add(rodape, BorderLayout.NORTH);
@@ -106,6 +111,7 @@ final class PainelLimpezaTomcat extends JPanel {
         caixaTodos.setSelected(false);
         caixaTodos.setEnabled(false);
         botaoLimparTomcat.setEnabled(false);
+        botaoAtivar.setEnabled(false);
         status.setText("Carregando arquivos...");
 
         new SwingWorker<List<Path>, Void>() {
@@ -155,7 +161,9 @@ final class PainelLimpezaTomcat extends JPanel {
         arquivos.add(Box.createVerticalStrut(4));
         caixa.addItemListener(e -> {
             caixaTodos.setSelected(arquivosPorCaixa.keySet().stream().allMatch(JCheckBox::isSelected));
-            botaoLimparTomcat.setEnabled(arquivosPorCaixa.keySet().stream().anyMatch(JCheckBox::isSelected));
+            boolean temSelecao = arquivosPorCaixa.keySet().stream().anyMatch(JCheckBox::isSelected);
+            botaoLimparTomcat.setEnabled(temSelecao);
+            botaoAtivar.setEnabled(temSelecao);
         });
     }
 
@@ -171,15 +179,55 @@ final class PainelLimpezaTomcat extends JPanel {
         return linha;
     }
 
-    private void limparMarcados() {
-        List<Path> selecionados = arquivosPorCaixa.entrySet().stream()
+    private static final class ListaArquivos extends JPanel implements Scrollable {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle areaVisivel, int orientacao, int direcao) {
+            return getFontMetrics(getFont()).getHeight();
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle areaVisivel, int orientacao, int direcao) {
+            return areaVisivel.height;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
+    }
+
+    private List<Path> arquivosSelecionados() {
+        return arquivosPorCaixa.entrySet().stream()
                 .filter(controle -> controle.getKey().isSelected())
                 .map(Map.Entry::getValue)
                 .collect(Collectors.toList());
+    }
+
+    private void validarAtivacao() {
+        boolean temTipoInvalido = arquivosSelecionados().stream().anyMatch(arquivo ->
+                !arquivo.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".war_x"));
+        status.setText(temTipoInvalido ? "Selecione apenas arquivos do tipo X." : " ");
+    }
+
+    private void limparMarcados() {
+        List<Path> selecionados = arquivosSelecionados();
 
         caixaTodos.setEnabled(false);
         arquivosPorCaixa.keySet().forEach(caixa -> caixa.setEnabled(false));
         botaoLimparTomcat.setEnabled(false);
+        botaoAtivar.setEnabled(false);
         status.setText("Limpando...");
         new SwingWorker<Boolean, Void>() {
             @Override

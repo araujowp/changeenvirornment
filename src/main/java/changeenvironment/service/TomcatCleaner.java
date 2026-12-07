@@ -2,10 +2,14 @@ package changeenvironment.service;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
+
+import changeenvironment.infrastructure.filesystem.FileManager;
 
 public class TomcatCleaner {
 
@@ -22,21 +26,17 @@ public class TomcatCleaner {
 
         System.out.println("Nome do war: " + nomeWar);
 
-        String catalinaHome = System.getenv("CATALINA_HOME");
-        if (catalinaHome == null || catalinaHome.isBlank()) {
-            throw new IllegalStateException("A variável de ambiente CATALINA_HOME não está definida.");
-        }
-
-        System.out.println("Limpar Tomcat informado na variável de ambiente CATALINA_HOME");
-        System.out.println("Caminho: " + catalinaHome);
-
-        Path baseDir = Paths.get(catalinaHome);
+        Path baseDir = caminhoBase();
 
         // 1. Apagar <nome_war>.war de webapps
         Path warFile = baseDir.resolve("webapps").resolve(nomeWar + ".war");
         System.out.println("Apagando " + nomeWar + ".war de webapps...");
         apagarCaminho(warFile);
 
+        limparPastasDeploy(baseDir, nomeWar);
+    }
+
+    private static void limparPastasDeploy(Path baseDir, String nomeWar) {
         // 2. Apagar pasta <nome_war> de webapps
         Path webappsDir = baseDir.resolve("webapps").resolve(nomeWar);
         System.out.println("Apagando pasta " + nomeWar + " de webapps...");
@@ -71,6 +71,42 @@ public class TomcatCleaner {
         } catch (IOException e) {
             System.err.println(" -> Erro ao percorrer o diretório: " + alvo + " (" + e.getMessage() + ")");
         }
+    }
+
+
+    public static List<Path> listarArquivosDeploy() throws IOException {
+        return FileManager.listarEntradas(caminhoBase().resolve("webapps"),
+                arquivo -> Files.isRegularFile(arquivo, LinkOption.NOFOLLOW_LINKS)
+                        && extensaoDeploy(arquivo));
+    }
+
+    public static void limparArquivoDeploy(Path arquivo) throws IOException {
+        Path baseDir = caminhoBase();
+        if (!baseDir.resolve("webapps").equals(arquivo.getParent()) || !extensaoDeploy(arquivo)) {
+            throw new IllegalArgumentException("Arquivo de deploy inválido: " + arquivo);
+        }
+        if (!Files.isRegularFile(arquivo, LinkOption.NOFOLLOW_LINKS)) {
+            return;
+        }
+
+        Files.deleteIfExists(arquivo);
+        String nome = arquivo.getFileName().toString();
+        if (nome.toLowerCase(Locale.ROOT).endsWith(".war")) {
+            limparPastasDeploy(baseDir, nome.substring(0, nome.length() - 4));
+        }
+    }
+
+    private static boolean extensaoDeploy(Path arquivo) {
+        String nome = arquivo.getFileName().toString().toLowerCase(Locale.ROOT);
+        return nome.endsWith(".jar") || nome.endsWith(".war") || nome.endsWith(".war_x");
+    }
+
+    private static Path caminhoBase() {
+        String catalinaHome = System.getenv("CATALINA_HOME");
+        if (catalinaHome == null || catalinaHome.isBlank()) {
+            throw new IllegalStateException("A variável de ambiente CATALINA_HOME não está definida.");
+        }
+        return Path.of(catalinaHome).toAbsolutePath().normalize();
     }
 
     // Exemplo de uso

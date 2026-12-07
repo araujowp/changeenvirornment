@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 2.4.2 — 2026-07-12
+### Adicionando
+ - Painel de toncat lista, extensões.
+
 ## 2.4.1 — 2026-12-02
 
 ### Corrigido

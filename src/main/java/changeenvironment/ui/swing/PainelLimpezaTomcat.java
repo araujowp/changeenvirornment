@@ -6,11 +6,14 @@ import static changeenvironment.ui.swing.Home.TEXTO;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
@@ -20,8 +23,10 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.SwingWorker;
 
 import changeenvironment.infrastructure.system.RecycleBin;
@@ -30,17 +35,10 @@ import changeenvironment.service.TomcatCleaner;
 final class PainelLimpezaTomcat extends JPanel {
 
     private static final long serialVersionUID = 1L;
-    private static final List<String> SERVICOS_TOMCAT = List.of(
-            "vm_av_adm",
-            "vm_clientes_adm",
-            "vm_interacao_ws",
-            "vm_sapintegracao_adm",
-            "vm_conveniointegra_adm",
-            "vm_credito_adm",
-            "vm_av_ws",
-            "vm_visualstore_adm");
-
-    private final Map<JCheckBox, String> servicosPorCaixa = new LinkedHashMap<>();
+    private final Map<JCheckBox, Path> arquivosPorCaixa = new LinkedHashMap<>();
+    private final JPanel arquivos = new JPanel();
+    private final JCheckBox caixaTodos = new JCheckBox("Todos");
+    private final JLabel status = new JLabel(" ");
     private final JButton botaoLimparTomcat;
 
     PainelLimpezaTomcat() {
@@ -56,33 +54,34 @@ final class PainelLimpezaTomcat extends JPanel {
         titulo.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
         add(titulo, BorderLayout.NORTH);
 
-        JCheckBox caixaTodos = new JCheckBox("Todos");
-        JPanel servicos = new JPanel();
-        servicos.setLayout(new BoxLayout(servicos, BoxLayout.Y_AXIS));
-        servicos.setOpaque(false);
-        servicos.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        for (String servico : SERVICOS_TOMCAT) {
-            JCheckBox caixa = new JCheckBox(servico);
-            servicosPorCaixa.put(caixa, servico);
-            caixa.setOpaque(false);
-            caixa.setForeground(TEXTO);
-            servicos.add(caixa);
-            servicos.add(Box.createVerticalStrut(4));
-            caixa.addItemListener(e -> caixaTodos.setSelected(
-                    servicosPorCaixa.keySet().stream().allMatch(JCheckBox::isSelected)));
-        }
-        add(servicos, BorderLayout.CENTER);
+        arquivos.setLayout(new BoxLayout(arquivos, BoxLayout.Y_AXIS));
+        arquivos.setBackground(Color.WHITE);
+        arquivos.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        JScrollPane lista = new JScrollPane(arquivos);
+        lista.setBorder(BorderFactory.createEmptyBorder());
+        lista.setPreferredSize(new Dimension(0, 220));
+        JLabel nome = new JLabel("Nome");
+        JLabel extensao = new JLabel("Extensão");
+        nome.setFont(nome.getFont().deriveFont(Font.BOLD));
+        extensao.setFont(extensao.getFont().deriveFont(Font.BOLD));
+        JPanel cabecalho = criarLinha(nome, extensao);
+        cabecalho.setOpaque(true);
+        cabecalho.setBackground(Color.WHITE);
+        cabecalho.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, BORDA),
+                BorderFactory.createEmptyBorder(6, 12, 6, 12)));
+        lista.setColumnHeaderView(cabecalho);
+        add(lista, BorderLayout.CENTER);
 
         caixaTodos.setOpaque(false);
         caixaTodos.setForeground(TEXTO);
         caixaTodos.addActionListener(e -> {
             boolean selecionado = caixaTodos.isSelected();
-            servicosPorCaixa.keySet().forEach(caixa -> caixa.setSelected(selecionado));
+            arquivosPorCaixa.keySet().forEach(caixa -> caixa.setSelected(selecionado));
         });
-        JLabel status = new JLabel(" ");
         status.setForeground(TEXTO);
         status.addPropertyChangeListener("text", e -> status.setToolTipText(status.getText()));
-        botaoLimparTomcat = Form.criarBotao("Limpar Tomcat", e -> limparMarcados(status));
+        botaoLimparTomcat = Form.criarBotao("Limpar Tomcat", e -> limparMarcados());
         JPanel rodape = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 10));
         rodape.setOpaque(false);
         rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));
@@ -94,38 +93,114 @@ final class PainelLimpezaTomcat extends JPanel {
         status.setBorder(BorderFactory.createEmptyBorder(0, 12, 8, 12));
         acoes.add(status, BorderLayout.SOUTH);
         add(acoes, BorderLayout.SOUTH);
+        carregarArquivos(null);
     }
 
-    private void limparMarcados(JLabel status) {
-        List<String> servicos = servicosPorCaixa.entrySet().stream()
-                .filter(controle -> controle.getKey().isSelected())
-                .map(Map.Entry::getValue)
-                .collect(Collectors.toList());
-
+    private void carregarArquivos(String mensagem) {
+        arquivosPorCaixa.clear();
+        arquivos.removeAll();
+        arquivos.revalidate();
+        arquivos.repaint();
+        caixaTodos.setSelected(false);
+        caixaTodos.setEnabled(false);
         botaoLimparTomcat.setEnabled(false);
-        status.setText("Limpando...");
-        new SwingWorker<Boolean, Void>() {
+        status.setText("Carregando arquivos...");
+
+        new SwingWorker<List<Path>, Void>() {
             @Override
-            protected Boolean doInBackground() throws IOException, InterruptedException {
-                servicos.forEach(TomcatCleaner::limparDeploy);
-                return RecycleBin.clean();
+            protected List<Path> doInBackground() throws IOException {
+                return TomcatCleaner.listarArquivosDeploy();
             }
 
             @Override
             protected void done() {
                 try {
-                    String resumo = servicos.isEmpty() ? "Nenhum serviço selecionado." : "Limpeza do Tomcat finalizada.";
-                    String lixeira = get() ? "Lixeira esvaziada." : "Falha ao esvaziar a lixeira.";
-                    status.setText(resumo + " " + lixeira);
+                    List<Path> encontrados = get();
+                    for (Path arquivo : encontrados) {
+                        adicionarArquivo(arquivo);
+                    }
+                    arquivos.revalidate();
+                    arquivos.repaint();
+                    caixaTodos.setEnabled(!encontrados.isEmpty());
+                    status.setText(mensagem != null ? mensagem
+                            : encontrados.isEmpty() ? "Nenhum arquivo de deploy encontrado." : " ");
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    status.setText("Limpeza interrompida.");
+                    status.setText("Listagem interrompida.");
                 } catch (ExecutionException e) {
-                    status.setText("Erro durante a limpeza: " + e.getCause().getMessage());
-                } finally {
-                    botaoLimparTomcat.setEnabled(true);
+                    status.setText("Falha ao listar webapps: " + e.getCause().getMessage());
                 }
             }
         }.execute();
     }
+
+    private void adicionarArquivo(Path arquivo) {
+        String nomeCompleto = arquivo.getFileName().toString();
+        int ponto = nomeCompleto.lastIndexOf('.');
+        String extensao = nomeCompleto.substring(ponto + 1).toUpperCase(Locale.ROOT);
+        JCheckBox caixa = new JCheckBox(nomeCompleto.substring(0, ponto));
+        caixa.setToolTipText(nomeCompleto);
+        caixa.setOpaque(false);
+        caixa.setForeground(TEXTO);
+        arquivosPorCaixa.put(caixa, arquivo);
+        JLabel tipo = new JLabel("WAR_X".equals(extensao) ? "X" : extensao);
+        tipo.setToolTipText("." + nomeCompleto.substring(ponto + 1));
+        JPanel linha = criarLinha(caixa, tipo);
+        linha.setMaximumSize(new Dimension(Integer.MAX_VALUE, linha.getPreferredSize().height));
+        arquivos.add(linha);
+        arquivos.add(Box.createVerticalStrut(4));
+        caixa.addItemListener(e -> {
+            caixaTodos.setSelected(arquivosPorCaixa.keySet().stream().allMatch(JCheckBox::isSelected));
+            botaoLimparTomcat.setEnabled(arquivosPorCaixa.keySet().stream().anyMatch(JCheckBox::isSelected));
+        });
+    }
+
+    private static JPanel criarLinha(JComponent nome, JLabel extensao) {
+        JPanel linha = new JPanel(new BorderLayout(8, 0));
+        linha.setAlignmentX(LEFT_ALIGNMENT);
+        linha.setOpaque(false);
+        nome.setForeground(TEXTO);
+        extensao.setForeground(TEXTO);
+        extensao.setPreferredSize(new Dimension(80, extensao.getPreferredSize().height));
+        linha.add(nome, BorderLayout.CENTER);
+        linha.add(extensao, BorderLayout.EAST);
+        return linha;
+    }
+
+    private void limparMarcados() {
+        List<Path> selecionados = arquivosPorCaixa.entrySet().stream()
+                .filter(controle -> controle.getKey().isSelected())
+                .map(Map.Entry::getValue)
+                .collect(Collectors.toList());
+
+        caixaTodos.setEnabled(false);
+        arquivosPorCaixa.keySet().forEach(caixa -> caixa.setEnabled(false));
+        botaoLimparTomcat.setEnabled(false);
+        status.setText("Limpando...");
+        new SwingWorker<Boolean, Void>() {
+            @Override
+            protected Boolean doInBackground() throws IOException, InterruptedException {
+                for (Path arquivo : selecionados) {
+                    TomcatCleaner.limparArquivoDeploy(arquivo);
+                }
+                return RecycleBin.clean();
+            }
+
+            @Override
+            protected void done() {
+                String resultado;
+                try {
+                    resultado = get() ? "Limpeza finalizada. Lixeira esvaziada."
+                            : "Limpeza finalizada. Falha ao esvaziar a lixeira.";
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    resultado = "Limpeza interrompida.";
+                } catch (ExecutionException e) {
+                    resultado = "Erro durante a limpeza: " + e.getCause().getMessage();
+                }
+                carregarArquivos(resultado);
+            }
+        }.execute();
+    }
 }
+

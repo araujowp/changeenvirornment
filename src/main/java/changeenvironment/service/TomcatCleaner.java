@@ -1,12 +1,19 @@
 package changeenvironment.service;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import changeenvironment.infrastructure.filesystem.FileManager;
@@ -78,6 +85,62 @@ public class TomcatCleaner {
         return FileManager.listarEntradas(caminhoBase().resolve("webapps"),
                 arquivo -> Files.isRegularFile(arquivo, LinkOption.NOFOLLOW_LINKS)
                         && extensaoDeploy(arquivo));
+    }
+
+    public static void ativarArquivosDeploy(List<Path> arquivos) throws IOException {
+        Path webapps = caminhoBase().resolve("webapps");
+        Map<Path, Path> destinosPorArquivo = new LinkedHashMap<>();
+        Set<String> nomesDestino = new HashSet<>();
+        for (Path arquivo : arquivos) {
+            String nome = arquivo.getFileName().toString();
+            if (!webapps.equals(arquivo.getParent()) || !nome.toLowerCase(Locale.ROOT).endsWith(".war_x")
+                    || !Files.isRegularFile(arquivo, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Arquivo inválido para ativação: " + nome);
+            }
+            String nomeBase = nome.substring(0, nome.length() - ".war_x".length());
+            int separador = nomeBase.indexOf("__");
+            if (separador >= 0) {
+                nomeBase = nomeBase.substring(0, separador);
+            }
+            if (nomeBase.isBlank()) {
+                throw new IOException("Nome de destino vazio para: " + nome);
+            }
+            String nomeDestino = nomeBase + ".war";
+            Path destino = webapps.resolve(nomeDestino);
+            if (!nomesDestino.add(nomeDestino.toLowerCase(Locale.ROOT))
+                    || Files.exists(destino, LinkOption.NOFOLLOW_LINKS)) {
+                throw new FileAlreadyExistsException(nomeDestino);
+            }
+            destinosPorArquivo.put(arquivo, destino);
+        }
+
+        List<Path> publicados = new ArrayList<>();
+        try {
+            for (Map.Entry<Path, Path> entrada : destinosPorArquivo.entrySet()) {
+                Path temporario = Files.createTempFile(webapps, ".ativar-", ".tmp");
+                try {
+                    Files.copy(entrada.getKey(), temporario, StandardCopyOption.REPLACE_EXISTING);
+                    Files.move(temporario, entrada.getValue());
+                    publicados.add(entrada.getValue());
+                } catch (IOException e) {
+                    removerCopia(temporario, e);
+                    throw e;
+                }
+            }
+        } catch (IOException e) {
+            for (Path publicado : publicados) {
+                removerCopia(publicado, e);
+            }
+            throw e;
+        }
+    }
+
+    private static void removerCopia(Path arquivo, IOException falha) {
+        try {
+            Files.deleteIfExists(arquivo);
+        } catch (IOException e) {
+            falha.addSuppressed(e);
+        }
     }
 
     public static void limparArquivoDeploy(Path arquivo) throws IOException {

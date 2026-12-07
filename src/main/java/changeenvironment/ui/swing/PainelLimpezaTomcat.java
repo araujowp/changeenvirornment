@@ -11,6 +11,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Rectangle;
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,6 +27,7 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.Scrollable;
@@ -92,7 +94,7 @@ final class PainelLimpezaTomcat extends JPanel {
         rodape.setOpaque(false);
         rodape.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDA));
         rodape.add(botaoLimparTomcat);
-        botaoAtivar = Form.criarBotao("Ativar", e -> validarAtivacao());
+        botaoAtivar = Form.criarBotao("Ativar", e -> ativarMarcados());
         rodape.add(botaoAtivar);
         JPanel acoes = new JPanel(new BorderLayout());
         acoes.setOpaque(false);
@@ -215,19 +217,60 @@ final class PainelLimpezaTomcat extends JPanel {
                 .collect(Collectors.toList());
     }
 
-    private void validarAtivacao() {
-        boolean temTipoInvalido = arquivosSelecionados().stream().anyMatch(arquivo ->
+    private void ativarMarcados() {
+        List<Path> selecionados = arquivosSelecionados();
+        boolean temTipoInvalido = selecionados.stream().anyMatch(arquivo ->
                 !arquivo.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".war_x"));
-        status.setText(temTipoInvalido ? "Selecione apenas arquivos do tipo X." : " ");
+        if (temTipoInvalido) {
+            status.setText("Selecione apenas arquivos do tipo X.");
+            return;
+        }
+
+        bloquearControles();
+        status.setText("Ativando arquivos...");
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws IOException {
+                TomcatCleaner.ativarArquivosDeploy(selecionados);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                String resultado;
+                try {
+                    get();
+                    resultado = "Ativação finalizada.";
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    resultado = "Ativação interrompida.";
+                } catch (ExecutionException e) {
+                    Throwable falha = e.getCause();
+                    resultado = falha instanceof FileAlreadyExistsException
+                            ? "Conflito no arquivo de destino: " + falha.getMessage()
+                            : "Erro durante a ativação: " + falha.getMessage();
+                    if (falha.getSuppressed().length > 0) {
+                        resultado += " Não foi possível desfazer todas as cópias.";
+                    }
+                    JOptionPane.showMessageDialog(PainelLimpezaTomcat.this, resultado,
+                            "Ativação do Tomcat", JOptionPane.WARNING_MESSAGE);
+                }
+                carregarArquivos(resultado);
+            }
+        }.execute();
+    }
+
+    private void bloquearControles() {
+        caixaTodos.setEnabled(false);
+        arquivosPorCaixa.keySet().forEach(caixa -> caixa.setEnabled(false));
+        botaoLimparTomcat.setEnabled(false);
+        botaoAtivar.setEnabled(false);
     }
 
     private void limparMarcados() {
         List<Path> selecionados = arquivosSelecionados();
 
-        caixaTodos.setEnabled(false);
-        arquivosPorCaixa.keySet().forEach(caixa -> caixa.setEnabled(false));
-        botaoLimparTomcat.setEnabled(false);
-        botaoAtivar.setEnabled(false);
+        bloquearControles();
         status.setText("Limpando...");
         new SwingWorker<Boolean, Void>() {
             @Override

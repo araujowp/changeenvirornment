@@ -8,6 +8,7 @@
 - Troca de extensão para tipo.
 - A caixa de seleção geral ficou à esquerda do título **Tomcat**. A coluna **Tipo** mostra **J** para `.jar`, **W** para `.war` e **X** para `.war_x`.
 - Centralizar limpar e ativar.
+- **Ativar** copia arquivos `.war_x` para `.war`, validando conflitos.
 
 ## 2.4.2 — 2026-07-12
 ### Adicionando
